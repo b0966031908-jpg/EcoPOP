@@ -1,0 +1,2709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>EcoPop 試玩版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+/* ===== EcoPop 像素風樣式 ===== */
+:root {
+  --bg: #161a36;
+  --bg2: #20264d;
+  --panel: #2a3163;
+  --panel2: #353d78;
+  --ink: #f4f1de;
+  --muted: #9aa3d0;
+  --line: #0b0d1f;
+  --green: #6fd35b;
+  --yellow: #ffd23f;
+  --red: #ff6b6b;
+  --blue: #4aa3ff;
+  --font: "DotGothic16", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-num: "Press Start 2P", "DotGothic16", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background:
+    linear-gradient(transparent 31px, rgba(255,255,255,.03) 32px) 0 0 / 32px 32px,
+    linear-gradient(90deg, transparent 31px, rgba(255,255,255,.03) 32px) 0 0 / 32px 32px,
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: none;
+}
+button, input { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+
+#app { max-width: 960px; margin: 0 auto; padding: 16px; min-height: 100%; }
+.view { animation: fade .2s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+
+/* 像素框 */
+.pixel-box {
+  background: var(--panel);
+  border: 4px solid var(--line);
+  box-shadow:
+    inset -4px -4px 0 rgba(0,0,0,.28),
+    inset 4px 4px 0 rgba(255,255,255,.10),
+    6px 6px 0 rgba(0,0,0,.35);
+}
+
+/* 按鈕 */
+.btn {
+  background: var(--panel2);
+  border: 3px solid var(--line);
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,.3), inset 3px 3px 0 rgba(255,255,255,.15);
+  padding: 8px 16px;
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+}
+.btn:hover { filter: brightness(1.12); }
+.btn:active { transform: translate(2px, 2px); box-shadow: inset 3px 3px 0 rgba(0,0,0,.3); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--green); color: #10240b; }
+.btn-yellow { background: var(--yellow); color: #3a2c00; }
+.btn-ghost { background: transparent; }
+.btn-small { padding: 4px 10px; font-size: 14px; }
+.btn-block { width: 100%; margin-top: 8px; }
+.badge {
+  position: absolute; top: -8px; right: -8px;
+  background: var(--red); color: #fff; font-size: 11px;
+  min-width: 18px; height: 18px; line-height: 18px; text-align: center;
+  border: 2px solid var(--line);
+}
+
+input {
+  width: 100%;
+  background: var(--bg);
+  border: 3px solid var(--line);
+  padding: 8px 10px;
+  outline: none;
+}
+input:focus { border-color: var(--yellow); }
+
+/* 登入 */
+#view-auth { display: grid; place-items: center; min-height: calc(100vh - 32px); }
+.auth-card { width: min(380px, 100%); padding: 28px 24px; }
+.logo { margin: 0 0 4px; text-align: center; line-height: 1.3; }
+.logo-en { display: block; font-family: var(--font-num); font-size: 30px; color: var(--green); text-shadow: 4px 4px 0 var(--line); }
+.logo-zh { display: block; font-size: 22px; letter-spacing: 6px; color: var(--yellow); }
+.tagline { text-align: center; color: var(--muted); margin: 4px 0 18px; font-size: 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.tab { flex: 1; background: var(--bg2); border: 3px solid var(--line); padding: 6px; cursor: pointer; }
+.tab.active { background: var(--yellow); color: #3a2c00; }
+#auth-form label { display: block; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+#auth-form label input { margin-top: 4px; color: var(--ink); }
+.form-error { color: var(--red); min-height: 1.4em; margin: 4px 0; font-size: 14px; }
+
+/* 上方列 */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.player { display: flex; align-items: center; gap: 14px; }
+.player-name { font-size: 20px; }
+.star-total { color: var(--yellow); font-family: var(--font-num); font-size: 12px; }
+.topnav { display: flex; gap: 8px; }
+.section-title { font-size: 20px; margin: 16px 0 12px; }
+.section-title.inline { margin: 0; }
+
+/* 關卡卡片 */
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; }
+.level-card {
+  text-align: left; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+  background: var(--panel); border: 4px solid var(--line);
+  box-shadow: inset -4px -4px 0 rgba(0,0,0,.28), inset 4px 4px 0 rgba(255,255,255,.1), 4px 4px 0 rgba(0,0,0,.35);
+}
+.level-card:hover:not(.locked) { transform: translateY(-3px); }
+.level-card.locked { opacity: .45; cursor: not-allowed; }
+.level-no { font-family: var(--font-num); font-size: 18px; color: var(--green); }
+.level-name { font-size: 17px; }
+.level-task { font-size: 13px; color: var(--muted); }
+.stars { font-size: 20px; letter-spacing: 2px; color: #4a4f7a; }
+.stars .on { color: var(--yellow); text-shadow: 2px 2px 0 var(--line); }
+.level-best { font-size: 12px; color: var(--muted); font-family: var(--font-num); }
+
+/* 遊戲 */
+/* 遊戲畫面固定為一個螢幕高，畫布依剩餘空間縮放，手機也不用捲動 */
+body.in-game { overflow: hidden; }
+body.in-game .demo-bar { display: none; }
+body.in-game #app { padding: 8px; }
+.game-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  height: calc(100vh - 16px); height: calc(100dvh - 16px);
+}
+.game-wrap > * { flex: none; }
+.hud { display: grid; grid-template-columns: auto auto auto 1fr; gap: 14px; padding: 8px 14px; width: min(440px, 100%); }
+.hud-item { display: flex; flex-direction: column; line-height: 1.3; }
+.hud-item span { font-size: 12px; color: var(--muted); }
+.hud-item b { font-family: var(--font-num); font-size: 13px; }
+.hud-task b { font-family: var(--font); font-size: 13px; font-weight: normal; }
+.hud-task b.done { color: var(--green); }
+.game-wrap > .canvas-box {
+  position: relative; flex: 1 1 0; min-height: 0; width: 100%;
+  display: flex; align-items: center; justify-content: center; line-height: 0;
+}
+#game-canvas {
+  display: block; width: 300px; height: 450px;  /* 實際大小由 app.js 的 fitCanvas() 計算 */
+  border: 4px solid var(--line); background: #0e1130;
+  box-shadow: 6px 6px 0 rgba(0,0,0,.35);
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  touch-action: none; cursor: crosshair;
+}
+.toast {
+  position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+  background: var(--line); border: 3px solid var(--yellow); color: var(--ink);
+  padding: 6px 12px; line-height: 1.5; font-size: 14px; width: max-content; max-width: 90%; text-align: center;
+  animation: pop .2s ease-out;
+}
+@keyframes pop { from { transform: translateX(-50%) scale(.8); opacity: 0; } }
+.now-bar {
+  width: min(440px, 100%); display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 15px;
+}
+.now-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.now-img { width: 40px; height: 40px; }
+.now-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+#now-name { font-size: 17px; color: var(--yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now-next { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.now-next img { width: 20px; height: 20px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: min(440px, 100%); }
+.chip {
+  font-size: 13px; padding: 2px 8px; border: 3px solid var(--line); background: var(--bg2);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chip i { width: 10px; height: 10px; display: inline-block; border: 2px solid var(--line); }
+.game-actions { display: flex; gap: 8px; }
+
+/* 好友 */
+.friends-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { padding: 16px; }
+.panel h3 { margin: 0 0 10px; font-size: 17px; color: var(--yellow); }
+.panel h3:not(:first-child) { margin-top: 20px; }
+.row { display: flex; gap: 8px; }
+.list { list-style: none; margin: 10px 0 0; padding: 0; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--bg2); border: 3px solid var(--line); margin-bottom: 6px; }
+.list li .who small { color: var(--muted); margin-left: 6px; }
+.list li.me { border-color: var(--yellow); }
+.board li .rank { font-family: var(--font-num); font-size: 12px; width: 32px; color: var(--green); }
+.board li .who { flex: 1; }
+.board li .score { color: var(--yellow); font-family: var(--font-num); font-size: 12px; }
+.list .actions { display: flex; gap: 6px; }
+
+/* 對話框 */
+.modal { position: fixed; inset: 0; background: rgba(6,8,22,.75); display: grid; place-items: center; z-index: 10; padding: 16px; }
+.modal-card { width: min(460px, 100%); max-height: 90vh; overflow: auto; padding: 22px; animation: fade .2s; }
+.modal-card h2 { margin: 0 0 6px; font-size: 22px; }
+.modal-card .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+.result-title.win { color: var(--green); }
+.result-title.lose { color: var(--red); }
+.result-stars { font-size: 44px; text-align: center; letter-spacing: 8px; margin: 6px 0; color: #4a4f7a; }
+.result-stars .on { color: var(--yellow); text-shadow: 3px 3px 0 var(--line); display: inline-block; animation: starIn .4s backwards; }
+.result-stars .on:nth-child(2) { animation-delay: .15s; }
+.result-stars .on:nth-child(3) { animation-delay: .3s; }
+@keyframes starIn { from { transform: scale(0) rotate(-90deg); } }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 14px; }
+.result-grid b { font-family: var(--font-num); font-size: 12px; }
+.save-status { margin: 14px 0 0; font-size: 14px; text-align: center; }
+.save-status.highlight { color: var(--yellow); }
+.loading::after { content: "..."; animation: dots 1s steps(4) infinite; display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; }
+@keyframes dots { to { width: 1.4em; } }
+.intro-list { margin: 10px 0; padding-left: 20px; font-size: 14px; }
+.guide-cat { margin-top: 12px; }
+.guide-cat h4 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+.guide-items { display: grid; grid-template-columns: 1fr; gap: 4px; font-size: 13px; }
+.guide-items div { background: var(--bg2); border: 2px solid var(--line); padding: 4px 8px; display: flex; align-items: center; gap: 8px; }
+.guide-items img { flex: none; }
+
+@media (max-width: 680px) {
+  #app { padding: 10px; }
+  .friends-layout { grid-template-columns: 1fr; }
+  .hud { gap: 10px; padding: 4px 10px; }
+  .hud-item span { font-size: 11px; }
+  .hud-item b { font-size: 11px; }
+  .hud-task b { font-size: 12px; }
+  #view-game .legend { display: none; }  /* 手機省空間；提示關卡的分類已寫在名稱列 */
+  .now-bar { padding: 4px 10px; }
+  .now-label { display: none; }
+  .game-actions .btn { padding: 2px 10px; font-size: 13px; }
+}
+
+/* 像素圖片 */
+img.px { display: inline-block; vertical-align: middle; image-rendering: pixelated; image-rendering: crisp-edges; }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+/* 關卡說明：本關物品 */
+.intro-items { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px; }
+.intro-cat { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 8px; }
+.intro-cat .chip { margin-top: 2px; }
+.intro-cat > span { display: flex; flex-wrap: wrap; gap: 2px; }
+.intro-cat img { margin-right: 2px; }
+
+/* 新手教學 */
+.modal-card:has(.tut) { width: min(560px, 100%); }
+.tut h2 { margin-top: 10px; color: var(--yellow); }
+.tut-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tut-step { background: var(--bg2); border: 3px solid var(--line); padding: 4px 2px; font-size: 13px; cursor: pointer; color: var(--muted); }
+.tut-step b { font-family: var(--font-num); font-size: 10px; margin-right: 4px; }
+.tut-step.done { color: var(--green); }
+.tut-step.active { background: var(--yellow); color: #3a2c00; }
+.tut-body { min-height: 300px; }
+.tut-body p { margin: 8px 0; }
+.tut-demo { display: flex; align-items: center; justify-content: center; gap: 2px; margin: 12px 0 2px; }
+.tut-arrow { font-size: 24px; margin: 0 10px; color: var(--muted); }
+.tut-boom { color: var(--green); font-size: 20px; }
+.tut-no { color: var(--red); font-size: 20px; }
+.tut-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tut-tab { cursor: pointer; }
+.tut-tab.active { background: var(--panel2); border-color: var(--yellow); }
+.tut-cat { border: 3px solid; background: var(--bg); padding: 10px; }
+.tut-cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tut-cat-head b { font-size: 18px; }
+.tut-cat-head small { color: var(--muted); }
+.tut-rule { font-size: 13px; color: var(--ink); background: var(--bg2); padding: 6px 8px; border-left: 4px solid var(--yellow); }
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.item-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; background: var(--bg2); border: 3px solid var(--line); cursor: pointer; font-size: 12px; line-height: 1.3; }
+.item-tile:hover, .item-tile.active { border-color: var(--yellow); }
+.tag { position: absolute; top: -6px; right: -4px; font-style: normal; font-size: 10px; padding: 0 4px; background: var(--panel2); border: 2px solid var(--line); }
+.tag.trap { background: var(--red); color: #fff; }
+.tut-tip { display: flex; gap: 10px; align-items: center; margin-top: 10px; padding: 8px 10px; background: var(--bg2); border: 3px solid var(--line); font-size: 14px; min-height: 56px; }
+.tut-tip.good { border-color: var(--green); }
+.tut-tip.bad { border-color: var(--red); }
+.quiz-q { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 10px; font-size: 18px; }
+.quiz-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.quiz-opt { display: flex; align-items: center; gap: 6px; justify-content: center; }
+.quiz-opt i { width: 10px; height: 10px; border: 2px solid var(--line); display: inline-block; }
+.quiz-opt:disabled { opacity: .45; }
+.quiz-opt.right { background: var(--green); color: #10240b; opacity: 1; }
+.quiz-opt.wrong { background: var(--red); color: #fff; opacity: 1; }
+.tut-tip + .center { margin-top: 10px; }
+.quiz-end { text-align: center; padding-top: 10px; }
+.quiz-score { font-family: var(--font-num); font-size: 34px; color: var(--yellow); margin: 10px 0; }
+.quiz-review { display: flex; justify-content: center; gap: 6px; margin: 10px 0 14px; }
+.quiz-review span { border: 3px solid; padding: 2px; line-height: 0; }
+.quiz-review .ok { border-color: var(--green); }
+.quiz-review .bad { border-color: var(--red); }
+.ctrl-list { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.ctrl-list li { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; background: var(--bg2); border: 3px solid var(--line); padding: 6px 10px; font-size: 14px; }
+.ctrl-key { background: var(--panel2); border: 2px solid var(--line); padding: 2px 6px; text-align: center; font-size: 13px; }
+.ctrl-drop { color: var(--yellow); }
+.ctrl-line { color: var(--red); letter-spacing: 2px; }
+.ctrl-star { color: var(--yellow); }
+@media (max-width: 680px) {
+  .tut-step { font-size: 11px; }
+  .ctrl-list li { grid-template-columns: 92px 1fr; }
+}
+
+/* 手機橫放：畫布在左、資訊與按鈕在右 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .game-wrap {
+    display: grid; justify-content: center; align-content: start; gap: 8px 14px;
+    grid-template-columns: calc((100dvh - 16px) * 2 / 3) minmax(220px, 340px);
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .game-wrap > .canvas-box { grid-column: 1; grid-row: 1 / -1; height: 100%; }
+  .game-wrap > :not(.canvas-box) { grid-column: 2; width: 100%; }
+  .game-actions { flex-wrap: wrap; align-self: start; }
+}
+
+.demo-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  max-width: 960px; margin: 0 auto; padding: 8px 16px 0; font-size: 13px; color: var(--muted); }
+.demo-actions { display: flex; gap: 6px; }
+#view-auth { min-height: calc(100vh - 80px); }
+
+</style>
+</head>
+<body>
+  
+<div class="demo-bar">
+  <span>🎮 試玩版：進度只存在這個瀏覽器，好友功能需用完整版</span>
+  <span class="demo-actions">
+    <button class="btn btn-small" id="demo-unlock">解鎖全部關卡</button>
+    <button class="btn btn-small btn-ghost" id="demo-reset">重置進度</button>
+  </span>
+</div>
+<div id="app">
+
+    <!-- 登入／註冊 -->
+    <section id="view-auth" class="view">
+      <div class="auth-card pixel-box">
+        <h1 class="logo"><span class="logo-en">EcoPop</span><span class="logo-zh">分類泡泡龍</span></h1>
+        <p class="tagline">射出垃圾泡泡，同分類 3 個就消除！</p>
+        <div class="tabs">
+          <button class="tab active" data-tab="login">登入</button>
+          <button class="tab" data-tab="register">註冊</button>
+        </div>
+        <form id="auth-form" autocomplete="on">
+          <label>帳號
+            <input name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="英文、數字或底線" autocomplete="username">
+          </label>
+          <label class="register-only hidden">暱稱
+            <input name="displayName" maxlength="20" placeholder="顯示在好友排行的名字">
+          </label>
+          <label>密碼
+            <input name="password" type="password" required minlength="6" placeholder="至少 6 個字元" autocomplete="current-password">
+          </label>
+          <p class="form-error" id="auth-error"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit">登入</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 關卡選擇 -->
+    <section id="view-levels" class="view hidden">
+      <header class="topbar">
+        <div class="player">
+          <span class="player-name" id="player-name"></span>
+          <span class="star-total">★ <b id="total-stars">0</b> / 30</span>
+        </div>
+        <nav class="topnav">
+          <button class="btn btn-small btn-yellow" id="btn-tutorial">新手教學</button>
+          <button class="btn btn-small" id="btn-guide">分類圖鑑</button>
+          <button class="btn btn-small" id="btn-friends">好友<span class="badge hidden" id="req-badge"></span></button>
+          <button class="btn btn-small btn-ghost" id="btn-logout">登出</button>
+        </nav>
+      </header>
+      <h2 class="section-title">選擇關卡</h2>
+      <div class="level-grid" id="level-grid"></div>
+    </section>
+
+    <!-- 遊戲畫面 -->
+    <section id="view-game" class="view hidden">
+      <div class="game-wrap">
+        <div class="hud pixel-box">
+          <div class="hud-item"><span>關卡</span><b id="hud-level">1</b></div>
+          <div class="hud-item"><span>分數</span><b id="hud-score">0</b></div>
+          <div class="hud-item"><span id="hud-shots-label">發射</span><b id="hud-shots">0</b></div>
+          <div class="hud-item hud-task"><span>任務</span><b id="hud-task">-</b></div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="game-canvas" width="400" height="600"></canvas>
+          <div class="toast hidden" id="game-toast"></div>
+        </div>
+        <div class="now-bar pixel-box">
+          <span class="now-label">準備發射</span>
+          <img class="now-img px" id="now-img" alt="">
+          <div class="now-text">
+            <b id="now-name">-</b>
+            <span class="now-next">下一顆：<img class="px" id="next-img" alt=""><span id="next-name">-</span></span>
+          </div>
+        </div>
+        <div class="legend" id="game-legend"></div>
+        <div class="game-actions">
+          <button class="btn btn-small" id="btn-swap">交換（空白鍵）</button>
+          <button class="btn btn-small" id="btn-sound">音效：開</button>
+          <button class="btn btn-small btn-ghost" id="btn-quit">離開</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 好友 -->
+    <section id="view-friends" class="view hidden">
+      <header class="topbar">
+        <button class="btn btn-small" id="btn-back-friends">← 返回</button>
+        <h2 class="section-title inline">好友</h2>
+      </header>
+      <div class="friends-layout">
+        <div class="pixel-box panel">
+          <h3>搜尋帳號</h3>
+          <form id="search-form" class="row">
+            <input name="q" placeholder="輸入帳號開頭" minlength="2" required>
+            <button class="btn btn-small btn-primary">搜尋</button>
+          </form>
+          <ul class="list" id="search-results"></ul>
+          <p class="form-error hidden" id="friends-msg"></p>
+          <h3>好友邀請</h3>
+          <ul class="list" id="request-list"><li class="muted">目前沒有邀請</li></ul>
+        </div>
+        <div class="pixel-box panel">
+          <h3>好友星數排行</h3>
+          <ol class="list board" id="friend-board"></ol>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 對話框：關卡說明、結算、分類圖鑑共用 -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-card pixel-box" id="modal-card"></div>
+  </div>
+
+  <script>
+window.ECOPOP_DATA = {"categories": [{"id": "paper", "name": "紙類", "color": "#4aa3ff", "bin": "資源回收（紙類／紙容器）", "rule": "攤平、綑綁好再回收；紙杯、鋁箔包屬於「紙容器」，要沖洗後分開放。"}, {"id": "plastic", "name": "塑膠類", "color": "#ffd23f", "bin": "資源回收（塑膠類）", "rule": "倒空、沖洗、壓扁再回收；沾到油汙或食物的塑膠不收。"}, {"id": "metal", "name": "金屬類", "color": "#b0b8c8", "bin": "資源回收（金屬類）", "rule": "罐子倒空沖洗、壓扁；鍋具、五金也算金屬類。"}, {"id": "glass", "name": "玻璃類", "color": "#3fe0c5", "bin": "資源回收（玻璃類）", "rule": "瓶罐倒空沖洗、拿掉瓶蓋；鏡子、陶瓷不是玻璃類！"}, {"id": "food", "name": "廚餘", "color": "#6fd35b", "bin": "廚餘桶", "rule": "瀝乾水分再倒；大骨頭、椰子殼、貝殼這類太硬的不是廚餘。"}, {"id": "general", "name": "一般垃圾", "color": "#ff6b6b", "bin": "一般垃圾（垃圾車）", "rule": "不能回收、也不是廚餘的才丟這裡，例如衛生紙、發票、陶瓷。"}, {"id": "special", "name": "特殊回收", "color": "#c77dff", "bin": "交清潔隊或販賣點回收", "rule": "含有害物質，要交給清潔隊或販賣店回收，不能丟垃圾車。"}], "items": [{"id": "newspaper", "name": "報紙", "category": "paper", "difficulty": 1, "tip": "報紙、廣告單攤平疊好，用繩子綁起來交資源回收。"}, {"id": "carton", "name": "紙箱", "category": "paper", "difficulty": 1, "tip": "紙箱拆開壓平，撕掉膠帶與釘書針再回收。"}, {"id": "books", "name": "舊書雜誌", "category": "paper", "difficulty": 1, "tip": "書本、雜誌可回收；塑膠封膜要先拆掉丟一般垃圾。"}, {"id": "papercup", "name": "紙杯", "category": "paper", "difficulty": 2, "tip": "紙杯屬於「紙容器」，倒乾淨、沖洗後跟一般紙類分開回收；塑膠杯蓋另外交塑膠類。"}, {"id": "tetrapak", "name": "鋁箔包", "category": "paper", "difficulty": 2, "tip": "鋁箔包也是「紙容器」，吸管抽出丟一般垃圾，盒子沖洗壓扁回收。"}, {"id": "envelope", "name": "舊信封", "category": "paper", "difficulty": 1, "tip": "信封屬紙類回收；有透明塑膠窗的要先撕掉。"}, {"id": "shampoo", "name": "洗髮精瓶", "category": "plastic", "difficulty": 1, "tip": "塑膠瓶罐清空沖洗後回收，瓶蓋可一起交回收。"}, {"id": "bucket", "name": "塑膠水桶", "category": "plastic", "difficulty": 1, "tip": "塑膠桶、塑膠盆等塑膠製品可交資源回收。"}, {"id": "bubbletea", "name": "手搖杯（杯身）", "category": "plastic", "difficulty": 2, "tip": "手搖杯杯身洗淨回收塑膠類；封膜、吸管要丟一般垃圾。"}, {"id": "babybottle", "name": "塑膠奶瓶", "category": "plastic", "difficulty": 1, "tip": "塑膠奶瓶洗淨、晾乾後交塑膠類回收。"}, {"id": "can", "name": "罐頭鐵罐", "category": "metal", "difficulty": 1, "tip": "鐵罐、鋁罐倒空沖洗、壓扁後回收金屬類。"}, {"id": "sodacan", "name": "汽水鋁罐", "category": "metal", "difficulty": 1, "tip": "鋁罐倒空、沖洗、壓扁後回收金屬類。"}, {"id": "screw", "name": "螺絲釘", "category": "metal", "difficulty": 1, "tip": "螺絲、鐵釘等小五金集中裝好，交金屬類回收。"}, {"id": "spoon", "name": "不鏽鋼湯匙", "category": "metal", "difficulty": 1, "tip": "不鏽鋼餐具是金屬，可交資源回收。"}, {"id": "winebottle", "name": "玻璃酒瓶", "category": "glass", "difficulty": 1, "tip": "玻璃瓶倒空沖洗、拿掉瓶蓋後回收玻璃類。"}, {"id": "jar", "name": "玻璃果醬罐", "category": "glass", "difficulty": 1, "tip": "玻璃罐洗淨回收，金屬蓋子另外交金屬類。"}, {"id": "banana", "name": "香蕉皮", "category": "food", "difficulty": 1, "tip": "果皮屬於廚餘，瀝乾水分後倒進廚餘桶。"}, {"id": "apple", "name": "蘋果核", "category": "food", "difficulty": 1, "tip": "吃剩的蘋果核、果皮都是廚餘。"}, {"id": "rice", "name": "吃剩的飯糰", "category": "food", "difficulty": 1, "tip": "剩飯、飯糰屬廚餘；外面的塑膠包裝要另外回收。"}, {"id": "veggie", "name": "菜葉", "category": "food", "difficulty": 1, "tip": "菜葉、菜梗屬廚餘。"}, {"id": "watermelon", "name": "西瓜皮", "category": "food", "difficulty": 1, "tip": "西瓜皮是廚餘，切小塊比較好處理。"}, {"id": "eggshell", "name": "蛋殼", "category": "food", "difficulty": 2, "tip": "蛋殼屬於廚餘（堆肥類），不是一般垃圾喔！"}, {"id": "tealeaf", "name": "茶葉渣", "category": "food", "difficulty": 2, "tip": "茶葉渣瀝乾後屬廚餘；茶包的袋子則要丟一般垃圾。"}, {"id": "bread", "name": "吃剩的麵包", "category": "food", "difficulty": 1, "tip": "麵包、餅乾等剩食都屬廚餘。"}, {"id": "tissue", "name": "用過的衛生紙", "category": "general", "difficulty": 2, "tip": "衛生紙纖維太短、不能回收，用過一律丟一般垃圾。"}, {"id": "mask", "name": "用過的口罩", "category": "general", "difficulty": 1, "tip": "口罩對折、耳帶綁好，丟一般垃圾。"}, {"id": "chopsticks", "name": "免洗筷", "category": "general", "difficulty": 2, "tip": "免洗筷不能回收，要丟一般垃圾。"}, {"id": "toothbrush", "name": "牙刷", "category": "general", "difficulty": 1, "tip": "牙刷是複合材質，丟一般垃圾。"}, {"id": "receipt", "name": "感熱紙發票", "category": "general", "difficulty": 3, "tip": "發票是感熱紙，含化學塗層，不能當紙類回收，要丟一般垃圾。"}, {"id": "bandage", "name": "用過的 OK 繃", "category": "general", "difficulty": 2, "tip": "OK 繃、紗布等用過的衛生用品，丟一般垃圾。"}, {"id": "bone", "name": "大骨頭", "category": "general", "difficulty": 2, "tip": "大骨頭太硬、難分解，屬一般垃圾，不是廚餘。"}, {"id": "coconut", "name": "椰子殼", "category": "general", "difficulty": 2, "tip": "椰子殼、榴槤殼太硬，屬一般垃圾。"}, {"id": "shell", "name": "貝殼", "category": "general", "difficulty": 2, "tip": "蛤蜊殼、貝殼屬一般垃圾。"}, {"id": "bowl", "name": "破陶瓷碗", "category": "general", "difficulty": 3, "tip": "陶瓷不是玻璃，不能回收；用報紙包好、註明「碎片」後丟一般垃圾。"}, {"id": "mirror", "name": "破鏡子", "category": "general", "difficulty": 3, "tip": "鏡子不屬於玻璃容器回收，包好並標示後丟一般垃圾。"}, {"id": "battery", "name": "乾電池", "category": "special", "difficulty": 1, "tip": "廢電池要交到便利商店、量販店或清潔隊回收，不能丟垃圾。"}, {"id": "bulb", "name": "燈泡燈管", "category": "special", "difficulty": 1, "tip": "燈泡、燈管含有害物質，完整交給販賣店或清潔隊回收。"}, {"id": "phone", "name": "舊手機", "category": "special", "difficulty": 2, "tip": "舊手機屬廢資訊物品，交電信門市或清潔隊回收。"}, {"id": "thermometer", "name": "水銀體溫計", "category": "special", "difficulty": 3, "tip": "含汞，千萬別打破，裝好交給清潔隊回收。"}], "source": "依環境部與台北市環保局公開之垃圾分類資訊整理，各縣市細節可能不同。", "levels": [{"no": 1, "name": "廚房小幫手", "categories": ["food", "paper", "general"], "rows": 4, "maxDifficulty": 1, "hint": true, "shotLimit": null, "task": {"type": "clear_category", "category": "food", "count": 8, "text": "消除 8 個廚餘"}, "starScores": [680, 950], "dropSeconds": 0}, {"no": 2, "name": "資源回收入門", "categories": ["food", "paper", "general", "plastic"], "rows": 4, "maxDifficulty": 1, "hint": true, "shotLimit": null, "task": {"type": "combo", "count": 5, "text": "一次消除 5 顆以上"}, "starScores": [680, 950], "dropSeconds": 20}, {"no": 3, "name": "精準射擊", "categories": ["food", "paper", "general", "plastic"], "rows": 5, "maxDifficulty": 1, "hint": true, "shotLimit": null, "task": {"type": "win_within", "count": 32, "text": "32 發內過關"}, "starScores": [780, 1120], "dropSeconds": 20}, {"no": 4, "name": "金屬登場", "categories": ["food", "paper", "general", "plastic", "metal"], "rows": 5, "maxDifficulty": 2, "hint": true, "shotLimit": null, "task": {"type": "drop", "count": 8, "text": "累積讓 8 顆泡泡掉落"}, "starScores": [780, 1120], "dropSeconds": 20}, {"no": 5, "name": "小心陷阱", "categories": ["food", "paper", "general", "plastic", "metal"], "rows": 6, "maxDifficulty": 2, "hint": true, "shotLimit": null, "task": {"type": "mistakes_max", "count": 3, "text": "錯誤分類不超過 3 次"}, "starScores": [870, 1270], "dropSeconds": 20}, {"no": 6, "name": "玻璃瓶罐", "categories": ["food", "paper", "general", "plastic", "metal", "glass"], "rows": 5, "maxDifficulty": 2, "hint": true, "shotLimit": null, "task": {"type": "clear_category", "category": "glass", "count": 6, "text": "消除 6 個玻璃類"}, "starScores": [780, 1120], "dropSeconds": 20}, {"no": 7, "name": "拿掉提示", "categories": ["food", "paper", "general", "plastic", "metal", "glass"], "rows": 6, "maxDifficulty": 3, "hint": false, "shotLimit": 55, "task": {"type": "combo", "count": 6, "text": "一次消除 6 顆以上"}, "starScores": [870, 1270], "dropSeconds": 20}, {"no": 8, "name": "特殊回收", "categories": ["food", "paper", "general", "plastic", "metal", "glass", "special"], "rows": 6, "maxDifficulty": 3, "hint": false, "shotLimit": null, "task": {"type": "clear_category", "category": "special", "count": 6, "text": "消除 6 個特殊回收"}, "starScores": [870, 1270], "dropSeconds": 20}, {"no": 9, "name": "分類達人", "categories": ["food", "paper", "general", "plastic", "metal", "glass", "special"], "rows": 7, "maxDifficulty": 3, "hint": false, "shotLimit": 65, "task": {"type": "mistakes_max", "count": 4, "text": "錯誤分類不超過 4 次"}, "starScores": [970, 1440], "dropSeconds": 20}, {"no": 10, "name": "環保大師", "categories": ["food", "paper", "general", "plastic", "metal", "glass", "special"], "rows": 8, "maxDifficulty": 3, "hint": false, "shotLimit": null, "task": {"type": "drop", "count": 15, "text": "累積讓 15 顆泡泡掉落"}, "starScores": [1060, 1590], "dropSeconds": 20}]};
+</script>
+<script>
+// 與 Flask 後端溝通的小工具；同網域部署，Session Cookie 會自動帶上
+window.API = {
+  async request(method, url, body) {
+    const opts = { method, headers: {}, credentials: "same-origin" };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    let res;
+    try {
+      res = await fetch(url, opts);
+    } catch (e) {
+      throw new Error("連不到伺服器，請檢查網路");
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) {
+      const err = new Error(data.error || `請求失敗（${res.status}）`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  },
+  get(url) { return this.request("GET", url); },
+  post(url, body = {}) { return this.request("POST", url, body); },
+  del(url) { return this.request("DELETE", url); },
+
+  me: () => API.get("/api/auth/me"),
+  login: (username, password) => API.post("/api/auth/login", { username, password }),
+  register: (username, password, displayName) => API.post("/api/auth/register", { username, password, displayName }),
+  logout: () => API.post("/api/auth/logout"),
+
+  gameData: () => API.get("/api/game/data"),
+  progress: () => API.get("/api/game/progress"),
+  submitResult: (result) => API.post("/api/game/result", result),
+
+  friends: () => API.get("/api/friends"),
+  searchUsers: (q) => API.get(`/api/friends/search?q=${encodeURIComponent(q)}`),
+  sendRequest: (username) => API.post("/api/friends/request", { username }),
+  requests: () => API.get("/api/friends/requests"),
+  respond: (requestId, accept) => API.post("/api/friends/respond", { requestId, accept }),
+  removeFriend: (username) => API.del(`/api/friends/${encodeURIComponent(username)}`),
+};
+
+</script>
+<script>
+// ===== 試玩版：不連後端，在瀏覽器裡模擬 Flask API =====
+// 規則與 backend/game_data.py 相同；資料存在這台瀏覽器的 localStorage
+(() => {
+  const DATA = window.ECOPOP_DATA;  // build_demo.py 會把 items.json、levels.json 塞進來
+  const KEY = "ecopop_demo_v1";
+  let memory = null;
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return memory; }
+  }
+  function save(db) {
+    memory = db;
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 無法儲存時只留在記憶體 */ }
+  }
+  function db() {
+    const d = load() || memory || { users: {}, current: null, progress: {} };
+    // 第一次開啟：自動建立試玩帳號，直接進選單
+    if (!Object.keys(d.users).length) {
+      d.users.guest = { id: "guest", username: "guest", displayName: "試玩玩家", password: "" };
+      d.current = "guest";
+    }
+    return d;
+  }
+  const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16);
+  const fail = (message, status = 400) => { const e = new Error(message); e.status = status; throw e; };
+  const pub = (u) => ({ id: u.id, username: u.username, displayName: u.displayName });
+  const CATS = Object.fromEntries(DATA.categories.map((c) => [c.id, c]));
+  const ITEMS = Object.fromEntries(DATA.items.map((i) => [i.id, i]));
+  const LEVELS = Object.fromEntries(DATA.levels.map((l) => [l.no, l]));
+
+  function currentUser(d) {
+    const u = d.current && d.users[d.current];
+    if (!u) fail("請先登入", 401);
+    return u;
+  }
+
+  function progressOf(d, userId) {
+    const levels = d.progress[userId] || {};
+    let unlocked = 1;
+    while (unlocked < DATA.levels.length && levels[unlocked]?.cleared) unlocked++;
+    const totalStars = Object.values(levels).reduce((a, l) => a + l.stars, 0);
+    return { levels, unlocked, totalStars };
+  }
+
+  function taskDone(level, r) {
+    if (!r.win) return false;
+    const t = level.task, s = r.stats;
+    const sum = (k) => Object.values(s).reduce((a, x) => a + (x[k] || 0), 0);
+    switch (t.type) {
+      case "clear_category": return (s[t.category]?.popped || 0) + (s[t.category]?.dropped || 0) >= t.count;
+      case "combo": return r.maxCombo >= t.count;
+      case "win_within": return r.shots <= t.count;
+      case "drop": return sum("dropped") >= t.count;
+      case "mistakes_max": return sum("mistakes") <= t.count;
+      default: return false;
+    }
+  }
+
+  const delay = (v) => new Promise((res) => setTimeout(() => res(v), 120));
+  const run = (fn) => { try { return delay({ ok: true, ...fn() }); } catch (e) { return Promise.reject(e); } };
+
+  Object.assign(window.API, {
+    me: () => run(() => { const d = db(); save(d); return { user: d.current ? pub(d.users[d.current]) : null }; }),
+    login: (username, password) => run(() => {
+      const d = db(), u = d.users[(username || "").toLowerCase()];
+      if (!u || u.password !== password) fail("帳號或密碼錯誤", 401);
+      d.current = u.username; save(d); return { user: pub(u) };
+    }),
+    register: (username, password, displayName) => run(() => {
+      const d = db(), name = (username || "").trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(name)) fail("帳號需為 3～20 個英文字母、數字或底線");
+      if ((password || "").length < 6) fail("密碼至少 6 個字元");
+      if (d.users[name]) fail("這個帳號已經有人使用");
+      d.users[name] = { id: uid(), username: name, displayName: displayName || name, password };
+      d.current = name; save(d); return { user: pub(d.users[name]) };
+    }),
+    logout: () => run(() => { const d = db(); d.current = null; save(d); return {}; }),
+
+    gameData: () => run(() => ({ categories: DATA.categories, items: DATA.items, levels: DATA.levels, source: DATA.source })),
+    progress: () => run(() => {
+      const d = db(), u = currentUser(d), p = progressOf(d, u.id);
+      return { ...p, levels: Object.values(p.levels) };
+    }),
+    submitResult: (r) => run(() => {
+      const d = db(), u = currentUser(d), level = LEVELS[r.level];
+      if (!level) fail("關卡不存在");
+      if (r.level > progressOf(d, u.id).unlocked) fail("這一關還沒解鎖", 403);
+      const done = taskDone(level, r);
+      const stars = r.win ? (r.score >= level.starScores[0]) + (r.score >= level.starScores[1]) + done : 0;
+      const mine = (d.progress[u.id] = d.progress[u.id] || {});
+      const old = mine[r.level] || { level: r.level, bestScore: 0, stars: 0, taskDone: false, cleared: false, plays: 0 };
+      const newRecord = r.win && r.score > old.bestScore;
+      mine[r.level] = {
+        level: r.level,
+        bestScore: Math.max(old.bestScore, r.win ? r.score : 0),
+        stars: Math.max(old.stars, stars),
+        taskDone: old.taskDone || done,
+        cleared: old.cleared || r.win,
+        plays: old.plays + 1,
+      };
+      const sessionId = uid();
+      save(d);
+      const p = progressOf(d, u.id);
+      return { sessionId, stars, taskDone: done, newRecord, unlocked: p.unlocked, totalStars: p.totalStars };
+    }),
+
+    friends: () => run(() => {
+      const d = db(), u = currentUser(d), p = progressOf(d, u.id);
+      const cleared = Object.values(p.levels).filter((l) => l.cleared).length;
+      return { friends: [{ ...pub(u), totalStars: p.totalStars, cleared, isMe: true, rank: 1 }] };
+    }),
+    searchUsers: () => run(() => fail("試玩版沒有連線伺服器，好友功能請用完整版")),
+    sendRequest: () => run(() => fail("試玩版沒有連線伺服器，好友功能請用完整版")),
+    requests: () => run(() => ({ requests: [] })),
+    respond: () => run(() => fail("試玩版不支援好友")),
+    removeFriend: () => run(() => fail("試玩版不支援好友")),
+  });
+
+  // 試玩版工具列：解鎖全部關卡、重置進度
+  window.EcoPopDemo = {
+    unlockAll() {
+      const d = db(), u = currentUser(d), mine = (d.progress[u.id] = d.progress[u.id] || {});
+      DATA.levels.forEach((l) => {
+        mine[l.no] = mine[l.no] || { level: l.no, bestScore: 0, stars: 0, taskDone: false, cleared: false, plays: 0 };
+        if (l.no < DATA.levels.length) mine[l.no].cleared = true;
+      });
+      save(d);
+    },
+    reset() {
+      try { localStorage.removeItem(KEY); Object.keys(localStorage).filter((k) => k.startsWith("ecopop_tutorial_")).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* 略過 */ }
+      memory = null;
+    },
+  };
+})();
+
+</script>
+  <script>
+// 由 tools/pixel_icons.py 產生，請勿直接修改
+const PixelIcons = {
+ "palette": {
+  "k": "#1a1c2c",
+  "z": "#3b2a32",
+  "w": "#ffffff",
+  "l": "#d4d9e3",
+  "g": "#94a0b4",
+  "d": "#566c86",
+  "s": "#e3e9f2",
+  "S": "#9aa8bf",
+  "r": "#e43b44",
+  "R": "#9e2835",
+  "p": "#f6a5b8",
+  "P": "#c8607e",
+  "o": "#f77622",
+  "y": "#fee761",
+  "Y": "#e8a93b",
+  "e": "#f6ead0",
+  "t": "#e4a672",
+  "n": "#b86f50",
+  "N": "#733e39",
+  "L": "#a6e05a",
+  "G": "#4fb848",
+  "D": "#24704a",
+  "c": "#9ce6f5",
+  "C": "#41a6f6",
+  "b": "#2a7bd8",
+  "B": "#1b4e8a"
+ },
+ "icons": {
+  "newspaper": [
+   "..kkkkkkkkkkkk..",
+   ".kwwwwwwwwwwwwk.",
+   ".kwddddddddddwk.",
+   ".kwwwwwwwwwwwwk.",
+   ".kwdddwwggggwwk.",
+   ".kwdddwwwwwwwwk.",
+   ".kwdddwwggggwwk.",
+   ".kwwwwwwwwwwwwk.",
+   ".kwggggwwggggwk.",
+   ".kwwwwwwwwwwwwk.",
+   ".kwggggwwggggwk.",
+   ".kwwwwwwwwwwwwk.",
+   ".kwggggwwgggwwk.",
+   ".kllllllllllllk.",
+   "..kkkkkkkkkkkk..",
+   "................"
+  ],
+  "carton": [
+   "................",
+   ".kkkkkkkkkkkkk..",
+   "ktttttyyttttttk.",
+   "ktttttyyttttttk.",
+   ".kkkkkkkkkkkkk..",
+   "knnnnnyynnnnnnk.",
+   "knnnnnyynnnnnnk.",
+   "knnnnnnnnnnnnnk.",
+   "knnnnnnnnnnnnnk.",
+   "knnwwwwnnnnnnnk.",
+   "knnwddwnnnnnnnk.",
+   "knnwwwwnnnnnnnk.",
+   "kNNNNNNNNNNNNNk.",
+   ".kkkkkkkkkkkkk..",
+   "................",
+   "................"
+  ],
+  "books": [
+   "................",
+   "...kkkkkkkkkkk..",
+   "..kBBBBBBBBBBwk.",
+   "..kBbyybbbbbBwk.",
+   "..kBBBBBBBBBBwk.",
+   "..kkkkkkkkkkkk..",
+   ".kRrrrrrrrrrRwk.",
+   ".kRrwwrrrrrrRwk.",
+   ".kRRRRRRRRRRRwk.",
+   ".kkkkkkkkkkkkk..",
+   "kDGGGGGGGGGGDwk.",
+   "kDGyyyGGGGGGDwk.",
+   "kDDDDDDDDDDDDwk.",
+   ".kkkkkkkkkkkkk..",
+   "................",
+   "................"
+  ],
+  "papercup": [
+   "..kkkkkkkkkkkk..",
+   ".kllllllllllllk.",
+   ".kggggggggggggk.",
+   "..kwwwwwwwwwwk..",
+   "..kwwwwwwwwwwk..",
+   "..knnnnnnnnnnk..",
+   "..knnnwwnnnnnk..",
+   "...knnnnnnnnk...",
+   "...kwwwwwwwwk...",
+   "...kwwwwwwwwk...",
+   "....kwwwwwwk....",
+   "....kwwwwwwk....",
+   "....kllllllk....",
+   ".....kkkkkk.....",
+   "................",
+   "................"
+  ],
+  "tetrapak": [
+   "..........kk....",
+   ".........kllk...",
+   "........kllk....",
+   "...kkkkkllkk....",
+   "..kGGGGGlGGGk...",
+   "..kGGGGGGGGGk...",
+   "..kGwwwwwwwGk...",
+   "..kGwooYowwGk...",
+   "..kGwoooowwGk...",
+   "..kGwooooLwGk...",
+   "..kGwwwwLLwGk...",
+   "..kGGGGGGGGGk...",
+   "..kDDDDDDDDDk...",
+   "...kkkkkkkkk....",
+   "................",
+   "................"
+  ],
+  "envelope": [
+   "................",
+   "................",
+   ".kkkkkkkkkkkkkk.",
+   "kwwwwwwwwwwwwwwk",
+   "klwwwwwwwwwwwwlk",
+   "kwlwwwwwwwwwwlwk",
+   "kwwlwwwwwwwwlwwk",
+   "kwwwlwwwwwwlwwwk",
+   "kwwwwllllllwwwwk",
+   "kwwwwwwwwwwwwwwk",
+   "kwwwwwwwwwwwwwwk",
+   "kllllllllllllllk",
+   ".kkkkkkkkkkkkkk.",
+   "................",
+   "................",
+   "................"
+  ],
+  "shampoo": [
+   "...kkkkkk.......",
+   "..kggggggk......",
+   "..kggggggk......",
+   "...kkkkggk......",
+   "......kggk......",
+   "....kkSSSSkkk...",
+   "...kccccccccck..",
+   "...kcwcccccCck..",
+   "...kcwcccccCck..",
+   "...kwwwwwwwwwk..",
+   "...kwbbbbbbbwk..",
+   "...kwwwwwwwwwk..",
+   "...kcwcccccCck..",
+   "...kCCCCCCCCCk..",
+   "....kkkkkkkkk...",
+   "................"
+  ],
+  "bucket": [
+   "....kkkkkkkk....",
+   "...kggggggggk...",
+   "..kgkkkkkkkkgk..",
+   ".kgkkkkkkkkkkgk.",
+   "kCCCCCCCCCCCCCCk",
+   ".kkkkkkkkkkkkkk.",
+   ".kbcbbbbbbbbbBk.",
+   ".kbcbbbbbbbbbBk.",
+   ".kbcbbbbbbbbbBk.",
+   "..kbcbbbbbbbBk..",
+   "..kbbbbbbbbbBk..",
+   "..kbbbbbbbbbBk..",
+   "...kBBBBBBBBk...",
+   "....kkkkkkkk....",
+   "................",
+   "................"
+  ],
+  "bubbletea": [
+   "........krk.....",
+   ".......krk......",
+   "..kkkkkrrkkkkk..",
+   ".kllllllrlllllk.",
+   ".kcccccrrccccck.",
+   "..kttttrrttttk..",
+   "..kttttrrttttk..",
+   "..ktttttttttk...",
+   "...ktzttztttk...",
+   "...kzttztztk....",
+   "...ktzzttzzk....",
+   "....kzzzzzk.....",
+   "....kllllk......",
+   ".....kkkk.......",
+   "................",
+   "................"
+  ],
+  "babybottle": [
+   ".......kk.......",
+   "......kppk......",
+   ".....kppppk.....",
+   ".....kppppk.....",
+   "....kppppppk....",
+   "...kCCCCCCCCk...",
+   "...kbbbbbbbbk...",
+   "...kcccccccck...",
+   "...kwwwwwwgwk...",
+   "...kwwwwwwwwk...",
+   "...kwwwwwwgwk...",
+   "...kwwwwwwwwk...",
+   "...kwwwwwwgwk...",
+   "...kllllllllk...",
+   "....kkkkkkkk....",
+   "................"
+  ],
+  "can": [
+   "...kkkkkkkkkk...",
+   "..kssssssssssk..",
+   ".ksSSSSSSSSSSsk.",
+   ".kssssssssssssk.",
+   ".krrrrrrrrrrrrk.",
+   ".krwrrrrrrrrrrk.",
+   ".krwrrooorrrrrk.",
+   ".krwrooooorrrrk.",
+   ".krwrrooorrrrrk.",
+   ".krrrrrrrrrrrRk.",
+   ".krrrrrrrrrrrRk.",
+   ".kssssssssssssk.",
+   ".kSsSsSsSsSsSSk.",
+   "..kSSSSSSSSSSk..",
+   "...kkkkkkkkkk...",
+   "................"
+  ],
+  "sodacan": [
+   "....kkkkkkkk....",
+   "...kssssssssk...",
+   "..ksssggssssk...",
+   "..kSSSSSSSSSSk..",
+   "..kbbbbbbbbbbk..",
+   "..kbwbbbbbbbBk..",
+   "..kbwbbwwwbbBk..",
+   "..kbwbwbbbwbBk..",
+   "..kbwwbbbbbbBk..",
+   "..kbwbbbbbbbBk..",
+   "..kbbbbbbbbbBk..",
+   "..kSSSSSSSSSSk..",
+   "...kssssssssk...",
+   "....kkkkkkkk....",
+   "................",
+   "................"
+  ],
+  "screw": [
+   "...kkkkkkkkkk...",
+   "..kssssssssssk..",
+   "..kssddddddssk..",
+   "..kSSSSSSSSSSk..",
+   "...kkksSSkkkk...",
+   "....kSsSSSk.....",
+   ".....ksSSk......",
+   "....kSsSSSk.....",
+   ".....ksSSk......",
+   "....kSsSSSk.....",
+   ".....ksSSk......",
+   "....kSsSSSk.....",
+   ".....ksSkk......",
+   "......kSk.......",
+   ".......k........",
+   "................"
+  ],
+  "spoon": [
+   "..........kkkk..",
+   ".........kssssk.",
+   "........kssssSSk",
+   ".......kswsssSSk",
+   ".......ksssssSSk",
+   ".......kssssSSSk",
+   "........kSSSSSk.",
+   ".......ksSkkkk..",
+   "......ksSk......",
+   ".....ksSk.......",
+   "....ksSk........",
+   "...ksSk.........",
+   "..kssSk.........",
+   ".kssSk..........",
+   ".ksSk...........",
+   "..kk............"
+  ],
+  "winebottle": [
+   ".....knnnnk.....",
+   ".....knnnnk.....",
+   ".....kDDDDk.....",
+   ".....kGLGDk.....",
+   ".....kGLGDk.....",
+   "....kGLGGDDk....",
+   "...kGGLGGGDDk...",
+   "..kGGLGGGGGDDk..",
+   "..kGLwwwwwwwDk..",
+   "..kGLwrrrrrwDk..",
+   "..kGLwwwwwwwDk..",
+   "..kGLGGGGGGGDk..",
+   "..kGGGGGGGGGDk..",
+   "..kDDDDDDDDDDk..",
+   "...kkkkkkkkkk...",
+   "................"
+  ],
+  "jar": [
+   "....kkkkkkkk....",
+   "...kYYYYYYYYk...",
+   "...kYyyyyyyYk...",
+   "...kkkkkkkkkk...",
+   "..kcwcccccccck..",
+   ".kcwccccccccck..",
+   ".kcwrrrrrrrrRck.",
+   ".kcwrwwwwwwrRck.",
+   ".kcwrwrrrrwrRck.",
+   ".kcwrwwwwwwrRck.",
+   ".kcwrrrrrrrrRck.",
+   ".kccRRRRRRRRcck.",
+   "..kcccccccccck..",
+   "...kkkkkkkkkk...",
+   "................",
+   "................"
+  ],
+  "banana": [
+   "......kk........",
+   ".....kNNk.......",
+   ".....kNNk.......",
+   "....kyyyyk......",
+   "...kyyyyyyk.....",
+   "...kyYyyYyk.....",
+   "..kyykyykyyk....",
+   ".kyykkykkyyyk...",
+   ".kyk.kyk.kyyk...",
+   "kyyk.kyk..kyyk..",
+   "kyk..kyk..kyyk..",
+   "kyk..kyyk..kyk..",
+   "kNk..kNNk..kNk..",
+   ".k....kk....k...",
+   "................",
+   "................"
+  ],
+  "apple": [
+   "......kNkk......",
+   "......kNGGk.....",
+   ".....kkNGGk.....",
+   "....krrrrrrk....",
+   "...krrwrrrrrk...",
+   "...krrrrrrRrk...",
+   "....keeeeeek....",
+   ".....keezek.....",
+   ".....keeeek.....",
+   ".....kezeek.....",
+   "....keeeeeek....",
+   "...krrrrrrrrk...",
+   "...krrrrrrRRk...",
+   "....kRRRRRRk....",
+   ".....kkkkkk.....",
+   "................"
+  ],
+  "rice": [
+   ".......kk.......",
+   "......kwwk......",
+   ".....kwwwwk.....",
+   "....kwwwwwwk....",
+   "....kwwwwlwk....",
+   "...kwwwwwwwwk...",
+   "...kwwwwwwlwk...",
+   "..kwwwwwwwwwwk..",
+   "..kwwwDDDDwwwk..",
+   ".kwwwwDDDDwwwwk.",
+   ".kwwwwDDDDwwlwk.",
+   "kwwwwwDDDDwwwwwk",
+   "klllllDDDDlllllk",
+   ".kkkkkkkkkkkkkk.",
+   "................",
+   "................"
+  ],
+  "veggie": [
+   ".......kkk......",
+   ".....kkLLLk.....",
+   "....kLLLLLLk....",
+   "...kLLLDLLLLk...",
+   "..kLLDLDLDLLLk..",
+   "..kLLLDDDLLLLk..",
+   ".kLLDLLDLLDLLLk.",
+   ".kLLLDLDLDLLLLk.",
+   ".kLLLLDDDLLLLLk.",
+   "..kLLDLDLDLLLk..",
+   "..kLLLLDLLLLk...",
+   "...kLLLDLLLk....",
+   "....kkGDGkk.....",
+   "......kGk.......",
+   "......kGk.......",
+   ".......k........"
+  ],
+  "watermelon": [
+   "................",
+   "................",
+   "................",
+   "..kkkkkkkkkkkk..",
+   ".krrrrrrrrrrrrk.",
+   ".krrzrrrrrzrrrk.",
+   ".krrrrrzrrrrrrk.",
+   "..krrzrrrrzrrk..",
+   "..krrrrrrrrrrk..",
+   "...kwwwwwwwwk...",
+   "...kGGGGGGGGk...",
+   "....kDDDDDDk....",
+   ".....kkkkkk.....",
+   "................",
+   "................",
+   "................"
+  ],
+  "eggshell": [
+   "....kkkk........",
+   "...keeeek.......",
+   "..keweeeek......",
+   ".keweeeeeek.....",
+   ".kekekekekek....",
+   "..k.k.k.k.k.....",
+   "....k.k.k.k.k...",
+   "...kekekekekek..",
+   "...keeeeeeeeek..",
+   "..keeeeeeeeeeek.",
+   "..keeeeeeeeeeek.",
+   "..kteeeeeeeeetk.",
+   "...kteeeeeeetk..",
+   "....ktttttttk...",
+   ".....kkkkkkk....",
+   "................"
+  ],
+  "tealeaf": [
+   "..........kk....",
+   ".........kGGk...",
+   "........kGLLGk..",
+   ".......kGLLGk...",
+   ".......kDGDk....",
+   "........kkk.....",
+   ".....kkkk.......",
+   "...kkDGGDkkk....",
+   "..kDGGDDGGDDk...",
+   ".kGGDDGGDDGGDk..",
+   "kDGGDGGDDGGDDGk.",
+   "kDDGGDDGGDGGDDk.",
+   ".knnnnnnnnnnnnk.",
+   "..kkkkkkkkkkkk..",
+   "................",
+   "................"
+  ],
+  "bread": [
+   "...kkkkkkkkkk...",
+   "..knnnnnnnnnnk..",
+   ".knnnnnnnnnnnnk.",
+   "knneeeeeeeeeennk",
+   "kneeeeeeeeeeeenk",
+   "kneeeeeeeeeeeenk",
+   ".kneeeeeeeeeenk.",
+   ".kneeeeteeeeenk.",
+   ".kneeeeeeeeeenk.",
+   ".kneeteeeeeeenk.",
+   ".kneeeeeeeteenk.",
+   ".kneeeeeeeeeenk.",
+   ".knnnnnnnnnnnnk.",
+   "..kkkkkkkkkkkk..",
+   "................",
+   "................"
+  ],
+  "tissue": [
+   ".......kk.......",
+   "......kwwk......",
+   ".....kwwlwk.....",
+   "....kwlwwlwk....",
+   "..kkkwwwlwwkkk..",
+   ".kCCCCwwwwCCCCk.",
+   ".kCCCCkkkkCCCCk.",
+   ".kCcCCCCCCCCcCk.",
+   ".kCCCcCCCCcCCCk.",
+   ".kCCCCcCCcCCCCk.",
+   ".kCCCCCccCCCCCk.",
+   ".kCCCCCCCCCCCCk.",
+   ".kbbbbbbbbbbbbk.",
+   "..kkkkkkkkkkkk..",
+   "................",
+   "................"
+  ],
+  "mask": [
+   "................",
+   "................",
+   "....kkkkkkkk....",
+   "...kcccccccck...",
+   ".kkcccccccccckk.",
+   "k.kCCCCCCCCCCk.k",
+   "k.kcccccccccck.k",
+   "k.kCCCCCCCCCCk.k",
+   "k.kcccccccccck.k",
+   ".kkcccccccccckk.",
+   "...kcccccccck...",
+   "....kkkkkkkk....",
+   "................",
+   "................",
+   "................",
+   "................"
+  ],
+  "receipt": [
+   "...kkkkkkkkkk...",
+   "..kwwwwwwwwwlk..",
+   "..kwrrrrrrrrlk..",
+   "..kwwwwwwwwwlk..",
+   "..kwggwggggglk..",
+   "..kwwwwwwwwwlk..",
+   "..kwgggwgggwlk..",
+   "..kwwwwwwwwwlk..",
+   "..kwggggwggglk..",
+   "..kwwwwwwwwwlk..",
+   "..kwzwzzwzwzlk..",
+   "..kwzwzzwzwzlk..",
+   "..kwwwwwwwwwlk..",
+   "..kwkwkwkwkwk...",
+   "...k.k.k.k.k....",
+   "................"
+  ],
+  "bandage": [
+   "................",
+   "................",
+   "................",
+   "..kkkkkkkkkkkk..",
+   ".kttttttttttttk.",
+   "ktttteeeeeettttk",
+   "ktntteeeeeettntk",
+   "ktttteeeeeettttk",
+   "ktntteeeeeettntk",
+   "ktttteeeeeettttk",
+   ".kttttttttttttk.",
+   "..kkkkkkkkkkkk..",
+   "................",
+   "................",
+   "................",
+   "................"
+  ],
+  "bone": [
+   "................",
+   "................",
+   "................",
+   "..kk........kk..",
+   ".keek......keek.",
+   "keeeekkkkkkeeeek",
+   "keeeeeeeeeeeeetk",
+   "kteeeeeeeeeeeetk",
+   "keeetkkkkkkttetk",
+   ".ketk......kttk.",
+   "..kk........kk..",
+   "................",
+   "................",
+   "................",
+   "................",
+   "................"
+  ],
+  "coconut": [
+   "................",
+   "................",
+   "................",
+   "...kkkkkkkkkk...",
+   "..kwwwwwwwwwwk..",
+   ".knwwtttttwwwnk.",
+   ".knnwwwwwwwwnnk.",
+   ".knnNnnnNnnnNnk.",
+   "..knnNnnnnNnnk..",
+   "..kNnnnNnnnnNk..",
+   "...knnNnnnnnk...",
+   "....kNNNNNNk....",
+   ".....kkkkkk.....",
+   "................",
+   "................",
+   "................"
+  ],
+  "bowl": [
+   "................",
+   "................",
+   "................",
+   "................",
+   "..kkkkkkkkkkkk..",
+   ".kllllllllllllk.",
+   ".kwwwwwwkwwwwwk.",
+   ".kbbbbbbbkbbbbk.",
+   "..kwwwwwkwwwwk..",
+   "..kwwwwwwkwwwk..",
+   "...kwwwwkwwwkk..",
+   "....kwwwwwwkkwk.",
+   ".....kllllkkwwk.",
+   "......kkkkkwwwk.",
+   "...........kkk..",
+   "................"
+  ],
+  "mirror": [
+   "....kkkkkk......",
+   "...kYYYYYYk.....",
+   "..kYccccccYk....",
+   ".kYcwcccwccYk...",
+   ".kYccwcwcccYk...",
+   ".kYwwcwccwwYk...",
+   ".kYccwcwcccYk...",
+   ".kYcwcccwccYk...",
+   "..kYccccccYk....",
+   "...kYYYYYYk.....",
+   "....kkknnk......",
+   ".....knnk.......",
+   "....knnk........",
+   "...knnk.........",
+   "....kk..........",
+   "................"
+  ],
+  "battery": [
+   ".......kk.......",
+   ".....kksskk.....",
+   "....kssssssk....",
+   "....kYYYYYYk....",
+   "....kYwYYYYk....",
+   "....kYYYYYYk....",
+   "....kGGGGGGk....",
+   "....kGGGwGGk....",
+   "....kGGwwwGk....",
+   "....kGGGwGGk....",
+   "....kGGGGGGk....",
+   "....kGGGGGGk....",
+   "....kDDDDDDk....",
+   "....kssssssk....",
+   ".....kkkkkk.....",
+   "................"
+  ],
+  "bulb": [
+   "......kkkk......",
+   "....kkyyyykk....",
+   "...kyyyyyyyyk...",
+   "..kyywyyyyyyyk..",
+   "..kywyyoooyyyk..",
+   "..kyyyyoyoyyyk..",
+   "..kyyyyyoyyyyk..",
+   "...kyyyyoyyyk...",
+   "....kyyyyyyk....",
+   "....kssssssk....",
+   "....kSSSSSSk....",
+   "....kssssssk....",
+   ".....kSSSSk.....",
+   "......kddk......",
+   ".......kk.......",
+   "................"
+  ],
+  "phone": [
+   "....kkkkkkkk....",
+   "...kddddddddk...",
+   "...kdBBBBBBdk...",
+   "...kdBrByBGdk...",
+   "...kdBBBBBBdk...",
+   "...kdBGBCBrdk...",
+   "...kdBBBBBBdk...",
+   "...kdBcBBBBdk...",
+   "...kdBBcBBBdk...",
+   "...kdBBBcBBdk...",
+   "...kdBBBBBBdk...",
+   "...kddddddddk...",
+   "...kdddssdddk...",
+   "...kddddddddk...",
+   "....kkkkkkkk....",
+   "................"
+  ],
+  "thermometer": [
+   ".......kk.......",
+   "......kcck......",
+   ".....kcwcck.....",
+   ".....kcgcck.....",
+   ".....kcwcck.....",
+   ".....kcgSck.....",
+   ".....kcwSck.....",
+   ".....kcgSck.....",
+   ".....kcwSck.....",
+   ".....kcgSck.....",
+   ".....kcwSck.....",
+   "....kcSSSSck....",
+   "....kSwSSSSk....",
+   "....kSSSSSSk....",
+   ".....kSSSSk.....",
+   "......kkkk......"
+  ],
+  "chopsticks": [
+   "................",
+   "...........kk.kk",
+   "..........ktnktn",
+   ".........ktnktnk",
+   "........ktnktnk.",
+   ".......ktnktnk..",
+   "......krrrrrk...",
+   ".....kwwwwwk....",
+   "....krrrrrk.....",
+   "...ktnktnk......",
+   "..ktnktnk.......",
+   ".ktnktnk........",
+   "ktnktnk.........",
+   ".kk.kk..........",
+   "................",
+   "................"
+  ],
+  "toothbrush": [
+   "................",
+   "................",
+   "................",
+   "...........kkkk.",
+   "..........kcwcwk",
+   "..........kcwcwk",
+   "..........kcwcwk",
+   ".kkkkkkkkkkwwwwk",
+   "kCCCCCCCCCCCCCCk",
+   "kCbbbbCCCCCCCCCk",
+   "kCCCCCCkkkkkkkk.",
+   ".kkkkkk.........",
+   "................",
+   "................",
+   "................",
+   "................"
+  ],
+  "shell": [
+   "................",
+   ".....kkkkkk.....",
+   "...kkPpPpPpkk...",
+   "..kPpPpPpPpPpk..",
+   ".kpPpPpPpPpPpPk.",
+   "kPpPpPpPpPpPpPpk",
+   "kPpPpPpPpPpPpPpk",
+   ".kpPpPpPpPpPpPk.",
+   "..kPpPpPpPpPpk..",
+   "...kpPpPpPpPk...",
+   "....kPpPpPpk....",
+   "....kppppppk....",
+   "....kppppppk....",
+   ".....kkkkkk.....",
+   "................",
+   "................"
+  ]
+ }
+};
+
+</script>
+  <script>
+// 像素美術：泡泡 20×20 格、垃圾圖示 16×16 格（圖示原稿在 pixel-icons.js）
+// 先畫成原尺寸小圖並快取，顯示時整數倍放大、關閉平滑，像素才會銳利
+const Sprites = (() => {
+  const B = 20;   // 泡泡格數，遊戲中顯示 40px（每格 2px）
+  const cache = new Map();
+
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  // 像素圓形泡泡：黑框 + 外圈色 ring（提示模式用分類色，否則灰色）+ 淺色內底
+  function bubble(ring) {
+    const key = "b" + ring;
+    if (cache.has(key)) return cache.get(key);
+    const c = makeCanvas(B, B), g = c.getContext("2d");
+    const m = (B - 1) / 2, r = B / 2;
+    for (let y = 0; y < B; y++) {
+      for (let x = 0; x < B; x++) {
+        const d = Math.hypot(x - m, y - m);
+        if (d > r - 0.2) continue;
+        let color;
+        if (d > r - 1.2) color = "#1a1c2c";
+        else if (d > r - 2.3) color = ring;
+        else {
+          const t = (x - m + y - m) / B;
+          color = t < -0.38 ? "#ffffff" : t > 0.3 ? "#cfd6e6" : "#eef1f7";
+        }
+        g.fillStyle = color;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+    cache.set(key, c);
+    return c;
+  }
+
+  // 垃圾圖示：把 16×16 的字元圖轉成小畫布
+  function icon(id) {
+    const key = "i" + id;
+    if (cache.has(key)) return cache.get(key);
+    const rows = PixelIcons.icons[id];
+    const c = makeCanvas(16, 16), g = c.getContext("2d");
+    if (rows) {
+      rows.forEach((row, y) => [...row].forEach((ch, x) => {
+        if (ch === ".") return;
+        g.fillStyle = PixelIcons.palette[ch];
+        g.fillRect(x, y, 1, 1);
+      }));
+    }
+    cache.set(key, c);
+    return c;
+  }
+
+  // 泡泡＋圖示合成 20×20 小圖（圖示置中，跟遊戲裡一樣）
+  function composite(item, ring) {
+    const key = "c" + item.id + ring;
+    if (cache.has(key)) return cache.get(key);
+    const c = makeCanvas(B, B), g = c.getContext("2d");
+    g.drawImage(bubble(ring), 0, 0);
+    g.drawImage(icon(item.id), 2, 2);
+    cache.set(key, c);
+    return c;
+  }
+
+  // 在畫布上畫一顆泡泡（x, y 為圓心，d 為直徑），座標取整數避免像素粗細不一
+  function drawBubble(g, x, y, d, item, ring) {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(composite(item, ring), Math.round(x - d / 2), Math.round(y - d / 2), d, d);
+  }
+
+  // 給 <img> 用的圖片（20×20 原尺寸，CSS 用 pixelated 整數倍放大）
+  function bubbleImage(item, ring = "#8a93c4") {
+    const key = "u" + item.id + ring;
+    if (cache.has(key)) return cache.get(key);
+    const url = composite(item, ring).toDataURL();
+    cache.set(key, url);
+    return url;
+  }
+
+  return { bubble, icon, drawBubble, bubbleImage };
+})();
+
+// 簡單音效（Web Audio 合成，不需音檔）
+const Sfx = (() => {
+  let ctx = null;
+  let enabled = true;
+  function beep(freq, dur = 0.08, type = "square", vol = 0.06, slide = 0) {
+    if (!enabled) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), ctx.currentTime + dur);
+      g.gain.setValueAtTime(vol, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g).connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + dur);
+    } catch (e) { /* 部分瀏覽器不支援就略過 */ }
+  }
+  return {
+    shoot: () => beep(520, 0.07, "square", 0.04, 300),
+    stick: () => beep(180, 0.05, "triangle", 0.06),
+    pop: (n) => { for (let i = 0; i < Math.min(n, 6); i++) setTimeout(() => beep(600 + i * 120, 0.06), i * 45); },
+    wrong: () => beep(140, 0.18, "sawtooth", 0.04, -60),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.14), i * 120)),
+    lose: () => [392, 330, 262].forEach((f, i) => setTimeout(() => beep(f, 0.2, "triangle"), i * 160)),
+    toggle() { enabled = !enabled; return enabled; },
+    get enabled() { return enabled; },
+  };
+})();
+
+</script>
+  <script>
+// ===== EcoPop 遊戲核心：Canvas 泡泡龍，「同分類」相連 3 個以上消除 =====
+class EcoPopGame {
+  static W = 400;
+  static H = 600;
+  static R = 20;
+  static D = 40;
+  static RH = 40 * Math.sqrt(3) / 2;  // 六角排列的列高
+  static COLS = 10;
+  static LOSE_ROW = 14;               // 泡泡進到這一列就失敗
+  static SPEED = 900;
+
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {object} data   後端 /api/game/data 的資料
+   * @param {object} level  關卡設定
+   * @param {object} hooks  { onHud(state), onToast(text), onEnd(result) }
+   */
+  constructor(canvas, data, level, hooks) {
+    this.canvas = canvas;
+    // 依螢幕密度提高畫布解析度，圖示才會清楚（邏輯座標仍是 400×600）
+    this.k = Math.min(3, Math.max(2, Math.ceil((window.devicePixelRatio || 1) * 1.1)));
+    canvas.width = EcoPopGame.W * this.k;
+    canvas.height = EcoPopGame.H * this.k;
+    this.ctx = canvas.getContext("2d");
+    this.ctx.imageSmoothingEnabled = false;
+    this.level = level;
+    this.hooks = hooks;
+    this.cats = Object.fromEntries(data.categories.map((c) => [c.id, c]));
+    this.pool = {};
+    for (const cid of level.categories) {
+      this.pool[cid] = data.items.filter((i) => i.category === cid && i.difficulty <= level.maxDifficulty);
+    }
+
+    const C = EcoPopGame;
+    this.sx = C.W / 2;
+    this.sy = C.H - 42;
+    this.angle = Math.PI / 2;
+    this.parity = 0;
+    this.grid = [];
+    this.score = 0;
+    this.shots = 0;
+    this.dropTimer = 0;     // 天花板下降計時（秒）
+    this.paused = false;    // 開啟對話框時暫停計時與操作
+    this.maxCombo = 0;
+    this.mistakes = 0;
+    this.stats = Object.fromEntries(Object.keys(this.cats).map((k) => [k, { shot: 0, popped: 0, dropped: 0, mistakes: 0 }]));
+    this.confusions = [];
+    this.effects = [];
+    this.particles = [];
+    this.falling = [];
+    this.moving = null;
+    this.state = "ready";
+    this.startTime = performance.now();
+    this.shake = 0;
+    this.guideLen = level.no <= 5 ? 900 : 280;
+
+    this.buildBoard();
+    this.current = this.randomItem();
+    this.next = this.randomItem();
+    this.bindInput();
+    this.emitHud();
+    this.last = performance.now();
+    this.raf = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  // ---------- 盤面 ----------
+  shifted(r) { return (r + this.parity) % 2 === 1; }
+  colsIn(r) { return this.shifted(r) ? EcoPopGame.COLS - 1 : EcoPopGame.COLS; }
+  cellPos(r, c) {
+    const { R, D, RH } = EcoPopGame;
+    return { x: R + c * D + (this.shifted(r) ? R : 0), y: R + r * RH };
+  }
+  get(r, c) { return this.grid[r] ? this.grid[r][c] || null : null; }
+  ensureRow(r) { while (this.grid.length <= r) this.grid.push(new Array(EcoPopGame.COLS).fill(null)); }
+
+  neighbors(r, c) {
+    const out = [[r, c - 1], [r, c + 1]];
+    const d = this.shifted(r) ? [0, 1] : [-1, 0];
+    for (const dr of [-1, 1]) for (const dc of d) out.push([r + dr, c + dc]);
+    return out.filter(([rr, cc]) => rr >= 0 && cc >= 0 && cc < this.colsIn(rr));
+  }
+
+  pickItem(cid) {
+    const list = this.pool[cid];
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  // 產生一列：有一定機率沿用旁邊的分類，讓盤面有可以消除的群組
+  makeRow(r, cats) {
+    const row = new Array(EcoPopGame.COLS).fill(null);
+    const stick = this.level.no <= 2 ? 0.35 : 0.22;  // 越後面的關卡，同類越分散
+    for (let c = 0; c < this.colsIn(r); c++) {
+      let cid;
+      const left = row[c - 1];
+      const vert = (this.grid[r - 1] || [])[c] || (this.grid[r + 1] || [])[c];
+      if (left && Math.random() < stick) cid = left.category;
+      else if (vert && Math.random() < stick * 0.7) cid = vert.category;
+      else cid = cats[Math.floor(Math.random() * cats.length)];
+      row[c] = this.pickItem(cid);
+    }
+    return row;
+  }
+
+  buildBoard() {
+    this.grid = [];
+    for (let r = 0; r < this.level.rows; r++) {
+      this.ensureRow(r);
+      this.grid[r] = this.makeRow(r, this.level.categories);
+    }
+  }
+
+  occupied() {
+    const out = [];
+    this.grid.forEach((row, r) => row.forEach((it, c) => { if (it) out.push([r, c, it]); }));
+    return out;
+  }
+
+  presentCategories() {
+    const set = new Set(this.occupied().map(([, , it]) => it.category));
+    return this.level.categories.filter((c) => set.has(c));
+  }
+
+  randomItem() {
+    const cats = this.presentCategories();
+    const list = cats.length ? cats : this.level.categories;
+    return this.pickItem(list[Math.floor(Math.random() * list.length)]);
+  }
+
+  // ---------- 輸入 ----------
+  bindInput() {
+    const cv = this.canvas;
+    this.onMove = (e) => { this.aimAt(this.toLocal(e)); };
+    this.onDown = (e) => { cv.setPointerCapture?.(e.pointerId); this.aimAt(this.toLocal(e)); };
+    this.onUp = (e) => {
+      const p = this.toLocal(e);
+      if (Math.hypot(p.x - 56, p.y - (this.sy + 8)) < 28) return this.swap();
+      this.aimAt(p);
+      this.shoot();
+    };
+    this.onKey = (e) => {
+      if (this.state === "over") return;
+      if (this.paused) return;
+      if (e.code === "Space") { e.preventDefault(); this.swap(); }
+      else if (e.code === "ArrowLeft") { this.angle = Math.min(Math.PI - 0.12, this.angle + 0.04); }
+      else if (e.code === "ArrowRight") { this.angle = Math.max(0.12, this.angle - 0.04); }
+      else if (e.code === "ArrowUp" || e.code === "Enter") { e.preventDefault(); this.shoot(); }
+    };
+    cv.addEventListener("pointermove", this.onMove);
+    cv.addEventListener("pointerdown", this.onDown);
+    cv.addEventListener("pointerup", this.onUp);
+    window.addEventListener("keydown", this.onKey);
+  }
+
+  // 螢幕座標 → 遊戲座標（扣掉畫布外框）
+  toLocal(e) {
+    const cv = this.canvas, rect = cv.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left - cv.clientLeft) / cv.clientWidth) * EcoPopGame.W,
+      y: ((e.clientY - rect.top - cv.clientTop) / cv.clientHeight) * EcoPopGame.H,
+    };
+  }
+
+  aimAt(p) {
+    const a = Math.atan2(this.sy - p.y, p.x - this.sx);
+    this.angle = Math.max(0.12, Math.min(Math.PI - 0.12, a < 0 ? (p.x < this.sx ? Math.PI - 0.12 : 0.12) : a));
+  }
+
+  swap() {
+    if (this.state !== "ready" || this.paused) return;
+    [this.current, this.next] = [this.next, this.current];
+    Sfx.stick();
+    this.emitHud();
+  }
+
+  shoot() {
+    if (this.state !== "ready" || this.paused || !this.current) return;
+    const { SPEED } = EcoPopGame;
+    this.moving = {
+      x: this.sx, y: this.sy, item: this.current,
+      vx: Math.cos(this.angle) * SPEED, vy: -Math.sin(this.angle) * SPEED,
+    };
+    this.stats[this.current.category].shot++;
+    this.shots++;
+    this.current = this.next;
+    this.next = this.randomItem();
+    this.state = "moving";
+    Sfx.shoot();
+    for (let i = 0; i < 6; i++) this.spark(this.sx, this.sy - 20, "#ffd23f");
+    this.emitHud();
+  }
+
+  // ---------- 物理與吸附 ----------
+  hitsBubble(x, y, radius) {
+    const { RH, R } = EcoPopGame;
+    const r0 = Math.round((y - R) / RH);
+    for (let r = Math.max(0, r0 - 1); r <= r0 + 1; r++) {
+      if (!this.grid[r]) continue;
+      for (let c = 0; c < this.colsIn(r); c++) {
+        if (!this.grid[r][c]) continue;
+        const p = this.cellPos(r, c);
+        if (Math.hypot(p.x - x, p.y - y) < radius) return true;
+      }
+    }
+    return false;
+  }
+
+  updateMoving(dt) {
+    const m = this.moving;
+    const { W, R, D } = EcoPopGame;
+    const steps = Math.ceil((EcoPopGame.SPEED * dt) / 4);
+    for (let i = 0; i < steps; i++) {
+      m.x += (m.vx * dt) / steps;
+      m.y += (m.vy * dt) / steps;
+      if (m.x < R) { m.x = R; m.vx = -m.vx; }
+      if (m.x > W - R) { m.x = W - R; m.vx = -m.vx; }
+      if (m.y <= R || this.hitsBubble(m.x, m.y, D - 6)) {
+        this.moving = null;
+        this.place(m);
+        return;
+      }
+    }
+  }
+
+  snapCell(x, y) {
+    const { RH, R } = EcoPopGame;
+    const r0 = Math.max(0, Math.round((y - R) / RH));
+    let best = null;
+    for (let r = Math.max(0, r0 - 1); r <= r0 + 1; r++) {
+      for (let c = 0; c < this.colsIn(r); c++) {
+        if (this.get(r, c)) continue;
+        const attached = r === 0 || this.neighbors(r, c).some(([rr, cc]) => this.get(rr, cc));
+        if (!attached) continue;
+        const p = this.cellPos(r, c);
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (!best || d < best.d) best = { r, c, d };
+      }
+    }
+    return best || { r: r0, c: Math.max(0, Math.min(this.colsIn(r0) - 1, Math.round((x - R) / EcoPopGame.D))) };
+  }
+
+  cluster(r, c, test) {
+    const seen = new Set([`${r},${c}`]);
+    const stack = [[r, c]];
+    const out = [];
+    while (stack.length) {
+      const [cr, cc] = stack.pop();
+      out.push([cr, cc]);
+      for (const [nr, nc] of this.neighbors(cr, cc)) {
+        const key = `${nr},${nc}`;
+        const it = this.get(nr, nc);
+        if (!seen.has(key) && it && test(it)) { seen.add(key); stack.push([nr, nc]); }
+      }
+    }
+    return out;
+  }
+
+  place(m) {
+    const { r, c } = this.snapCell(m.x, m.y);
+    this.ensureRow(r);
+    this.grid[r][c] = m.item;
+    const cat = m.item.category;
+    const group = this.cluster(r, c, (it) => it.category === cat);
+    let removed = 0;
+
+    if (group.length >= 3) {
+      // 消除同分類群組
+      let cx = 0, cy = 0;
+      for (const [gr, gc] of group) {
+        const it = this.grid[gr][gc];
+        const p = this.cellPos(gr, gc);
+        cx += p.x; cy += p.y;
+        this.effects.push({ type: "pop", x: p.x, y: p.y, item: it, t: 0 });
+        for (let i = 0; i < 5; i++) this.spark(p.x, p.y, this.cats[it.category].color);
+        this.stats[it.category].popped++;
+        this.grid[gr][gc] = null;
+      }
+      const n = group.length;
+      this.score += n * 10 + Math.max(0, n - 3) * 15;
+      this.effects.push({ type: "text", x: cx / n, y: cy / n, text: `${this.cats[cat].name} +${n}`, color: this.cats[cat].color, t: 0 });
+      Sfx.pop(n);
+      removed = n + this.dropFloating();
+      if (removed >= 5) this.shake = 0.25;
+    } else {
+      Sfx.stick();
+      // 判斷是否「分類錯誤」：碰到的鄰居都不是同一類（只在背景記錄，給任務與結算正確率用，不顯示提示）
+      const near = this.neighbors(r, c).map(([nr, nc]) => this.get(nr, nc)).filter(Boolean);
+      if (near.length && !near.some((it) => it.category === cat)) {
+        const counts = {};
+        near.forEach((it) => { counts[it.category] = (counts[it.category] || 0) + 1; });
+        const nearCat = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+        this.mistakes++;
+        this.stats[cat].mistakes++;
+        this.confusions.push({ item: m.item.id, near: nearCat });
+      }
+    }
+    this.maxCombo = Math.max(this.maxCombo, removed);
+
+    this.trimRows();
+    this.checkEnd();
+    this.emitHud();
+  }
+
+  dropFloating() {
+    const anchored = new Set();
+    for (let c = 0; c < this.colsIn(0); c++) {
+      if (this.get(0, c)) this.cluster(0, c, () => true).forEach(([r, cc]) => anchored.add(`${r},${cc}`));
+    }
+    let dropped = 0;
+    this.occupied().forEach(([r, c, it]) => {
+      if (anchored.has(`${r},${c}`)) return;
+      const p = this.cellPos(r, c);
+      this.falling.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 120, vy: -120 - Math.random() * 80, item: it });
+      this.stats[it.category].dropped++;
+      this.grid[r][c] = null;
+      dropped++;
+    });
+    if (dropped) {
+      this.score += dropped * 20;
+      this.effects.push({ type: "text", x: EcoPopGame.W / 2, y: 300, text: `掉落 ×${dropped}  +${dropped * 20}`, color: "#ffd23f", t: 0 });
+    }
+    return dropped;
+  }
+
+  pushRow() {
+    this.parity ^= 1;
+    const cats = this.presentCategories();
+    this.grid.unshift(new Array(EcoPopGame.COLS).fill(null));
+    this.grid[0] = this.makeRow(0, cats.length ? cats : this.level.categories);
+    this.shake = 0.2;
+    this.hooks.onToast?.("天花板下降了！");
+  }
+
+  trimRows() {
+    while (this.grid.length && this.grid[this.grid.length - 1].every((x) => !x)) this.grid.pop();
+  }
+
+  // ---------- 勝負 ----------
+  checkEnd() {
+    const left = this.occupied();
+    if (left.length === 0) return this.finish(true);
+    if (left.some(([r]) => r >= EcoPopGame.LOSE_ROW)) return this.finish(false, "泡泡碰到底線了");
+    if (this.level.shotLimit && this.shots >= this.level.shotLimit) return this.finish(false, "子彈用完了");
+    // 下一顆分類若已不在盤面上，就換成盤面上有的
+    const present = this.presentCategories();
+    if (!present.includes(this.current.category)) this.current = this.randomItem();
+    if (!present.includes(this.next.category)) this.next = this.randomItem();
+    this.state = "ready";
+  }
+
+  finish(win, reason = "") {
+    this.state = "over";
+    if (win) {
+      this.score += 300;
+      if (this.level.shotLimit) this.score += Math.max(0, this.level.shotLimit - this.shots) * 20;
+      Sfx.win();
+    } else {
+      Sfx.lose();
+    }
+    const result = {
+      level: this.level.no,
+      score: this.score,
+      win,
+      reason,
+      shots: this.shots,
+      maxCombo: this.maxCombo,
+      durationSec: Math.round((performance.now() - this.startTime) / 1000),
+      stats: this.stats,
+      confusions: this.confusions,
+      mistakes: this.mistakes,
+    };
+    this.emitHud();
+    setTimeout(() => this.hooks.onEnd?.(result), 1100);
+  }
+
+  // ---------- 任務進度（只供畫面顯示，星數以後端計算為準）----------
+  taskProgress() {
+    const t = this.level.task;
+    const s = this.stats;
+    const dropped = Object.values(s).reduce((a, b) => a + b.dropped, 0);
+    switch (t.type) {
+      case "clear_category": {
+        const v = s[t.category].popped + s[t.category].dropped;
+        return { text: `${t.text}（${Math.min(v, t.count)}/${t.count}）`, done: v >= t.count };
+      }
+      case "combo": return { text: `${t.text}（最高 ${this.maxCombo}）`, done: this.maxCombo >= t.count };
+      case "win_within": return { text: `${t.text}（已用 ${this.shots}）`, done: this.shots <= t.count, fail: this.shots > t.count };
+      case "drop": return { text: `${t.text}（${Math.min(dropped, t.count)}/${t.count}）`, done: dropped >= t.count };
+      case "mistakes_max": return { text: `${t.text}（目前 ${this.mistakes}）`, done: this.mistakes <= t.count, fail: this.mistakes > t.count };
+      default: return { text: t.text, done: false };
+    }
+  }
+
+  emitHud() {
+    this.hooks.onHud?.({
+      score: this.score,
+      shots: this.shots,
+      shotsLeft: this.level.shotLimit ? this.level.shotLimit - this.shots : null,
+      task: this.taskProgress(),
+      current: this.state === "over" ? null : this.current,
+      next: this.state === "over" ? null : this.next,
+      hint: this.level.hint,
+    });
+  }
+
+  // ---------- 特效 ----------
+  spark(x, y, color) {
+    const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 160;
+    this.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4 + Math.random() * 0.3, color });
+  }
+
+  update(dt, realDt) {
+    if (this.state === "moving" && this.moving) this.updateMoving(dt);
+    // 每隔 dropSeconds 秒，天花板往下推一排
+    if (this.level.dropSeconds && this.state !== "over" && !this.paused) {
+      this.dropTimer += realDt;
+      if (this.dropTimer >= this.level.dropSeconds) {
+        this.dropTimer = 0;
+        this.pushRow();
+        if (this.state === "ready") { this.trimRows(); this.checkEnd(); }
+        this.emitHud();
+      }
+    }
+    this.effects.forEach((e) => (e.t += dt));
+    this.effects = this.effects.filter((e) => e.t < (e.type === "pop" ? 0.25 : 0.9));
+    this.particles.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; });
+    this.particles = this.particles.filter((p) => p.life > 0);
+    this.falling.forEach((f) => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 1400 * dt; });
+    this.falling = this.falling.filter((f) => f.y < EcoPopGame.H + 40);
+    this.shake = Math.max(0, this.shake - dt);
+  }
+
+  // ---------- 繪圖 ----------
+  drawBubble(x, y, item, scale = 1, alpha = 1) {
+    const g = this.ctx;
+    const ring = this.level.hint ? this.cats[item.category].color : "#8a93c4";
+    g.globalAlpha = alpha;
+    Sprites.drawBubble(g, x, y, EcoPopGame.D * scale, item, ring);
+    g.globalAlpha = 1;
+  }
+
+  guidePoints() {
+    const { W, R, D } = EcoPopGame;
+    let x = this.sx, y = this.sy;
+    let vx = Math.cos(this.angle), vy = -Math.sin(this.angle);
+    const pts = [];
+    for (let d = 0; d < this.guideLen; d += 6) {
+      x += vx * 6; y += vy * 6;
+      if (x < R) { x = R; vx = -vx; }
+      if (x > W - R) { x = W - R; vx = -vx; }
+      if (y <= R || this.hitsBubble(x, y, D - 6)) break;
+      if (d % 18 === 0) pts.push([x, y]);
+    }
+    return pts;
+  }
+
+  draw() {
+    const g = this.ctx, { W, H, R, RH, LOSE_ROW } = EcoPopGame;
+    g.setTransform(this.k, 0, 0, this.k, 0, 0);
+    g.save();
+    if (this.shake > 0) g.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+
+    // 背景
+    g.fillStyle = "#0e1130";
+    g.fillRect(-10, -10, W + 20, H + 20);
+    g.fillStyle = "#151a42";
+    for (let y = 0; y < H; y += 20) for (let x = (y / 20) % 2 ? 10 : 0; x < W; x += 20) g.fillRect(x, y, 2, 2);
+
+    // 底線
+    const lineY = Math.round(R + LOSE_ROW * RH - R);
+    g.fillStyle = "#ff6b6b";
+    for (let x = 0; x < W; x += 16) g.fillRect(x, lineY, 8, 3);
+
+    // 盤面
+    this.grid.forEach((row, r) => row.forEach((it, c) => {
+      if (!it) return;
+      const p = this.cellPos(r, c);
+      this.drawBubble(p.x, p.y, it);
+    }));
+
+    // 消除與掉落動畫
+    for (const e of this.effects) {
+      if (e.type === "pop") this.drawBubble(e.x, e.y, e.item, 1 + e.t * 2, 1 - e.t / 0.25);
+    }
+    for (const f of this.falling) this.drawBubble(f.x, f.y, f.item, 0.9, 0.9);
+    for (const p of this.particles) {
+      g.fillStyle = p.color;
+      g.fillRect(Math.round(p.x), Math.round(p.y), 4, 4);
+    }
+
+    // 瞄準線
+    if (this.state === "ready") {
+      g.fillStyle = "rgba(255,255,255,.55)";
+      for (const [x, y] of this.guidePoints()) g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4);
+    }
+
+    // 發射器
+    const bx = this.sx, by = this.sy;
+    g.save();
+    g.translate(bx, by);
+    g.rotate(-this.angle + Math.PI / 2);
+    g.fillStyle = "#0b0d1f"; g.fillRect(-9, -50, 18, 50);
+    g.fillStyle = "#6fd35b"; g.fillRect(-6, -47, 12, 44);
+    g.fillStyle = "#a7f08f"; g.fillRect(-6, -47, 4, 44);
+    g.restore();
+    g.fillStyle = "#0b0d1f"; g.fillRect(bx - 34, by + 14, 68, 26);
+    g.fillStyle = "#353d78"; g.fillRect(bx - 31, by + 17, 62, 20);
+    if (this.current && this.state !== "over") this.drawBubble(bx, by, this.current);
+    if (this.moving) this.drawBubble(this.moving.x, this.moving.y, this.moving.item);
+
+    // 下一顆
+    if (this.next && this.state !== "over") {
+      g.fillStyle = "#9aa3d0";
+      g.font = '10px "Press Start 2P", monospace';
+      g.textAlign = "center";
+      g.fillText("NEXT", 56, by - 22);
+      this.drawBubble(56, by + 8, this.next, 0.8);
+    }
+
+    // 天花板倒數：剩餘秒數 + 進度條，最後 5 秒變紅閃爍
+    if (this.level.dropSeconds) {
+      const left = Math.max(0, this.level.dropSeconds - this.dropTimer);
+      const urgent = left <= 5;
+      const color = urgent ? "#ff6b6b" : "#ffd23f";
+      const cx = W - 56;
+      g.textAlign = "center";
+      g.fillStyle = "#9aa3d0";
+      g.font = '10px "Press Start 2P", monospace';
+      g.fillText("DROP", cx, by - 22);
+      if (!urgent || Math.floor(left * 4) % 2 === 0) {
+        g.fillStyle = color;
+        g.font = '16px "Press Start 2P", monospace';
+        g.fillText(String(Math.ceil(left)), cx, by + 4);
+      }
+      g.fillStyle = "#0b0d1f"; g.fillRect(cx - 32, by + 14, 64, 10);
+      g.fillStyle = "#353d78"; g.fillRect(cx - 30, by + 16, 60, 6);
+      g.fillStyle = color; g.fillRect(cx - 30, by + 16, Math.round(60 * (left / this.level.dropSeconds)), 6);
+    }
+
+    // 飄字
+    g.textAlign = "center";
+    for (const e of this.effects) {
+      if (e.type !== "text") continue;
+      g.globalAlpha = Math.max(0, 1 - e.t / 0.9);
+      g.font = '16px "DotGothic16", sans-serif';
+      g.fillStyle = "#0b0d1f";
+      g.fillText(e.text, e.x + 2, e.y - e.t * 40 + 2);
+      g.fillStyle = e.color;
+      g.fillText(e.text, e.x, e.y - e.t * 40);
+      g.globalAlpha = 1;
+    }
+    g.restore();
+  }
+
+  loop(t) {
+    const raw = Math.max(0, (t - this.last) / 1000);
+    this.last = t;
+    this.update(Math.min(0.033, raw), Math.min(0.25, raw));
+    this.draw();
+    if (!this.destroyed) this.raf = requestAnimationFrame((tt) => this.loop(tt));
+  }
+
+  destroy() {
+    this.destroyed = true;
+    cancelAnimationFrame(this.raf);
+    const cv = this.canvas;
+    cv.removeEventListener("pointermove", this.onMove);
+    cv.removeEventListener("pointerdown", this.onDown);
+    cv.removeEventListener("pointerup", this.onUp);
+    window.removeEventListener("keydown", this.onKey);
+  }
+}
+
+</script>
+  <script>
+// ===== 新手教學：遊戲目標 → 認識 7 大分類（全部圖示）→ 分類小測驗 → 操作方式 =====
+// 第一次進入遊戲會自動開啟，之後可從選單的「新手教學」重看
+const Tutorial = (() => {
+  const STEPS = ["遊戲目標", "認識分類", "小測驗", "操作方式"];
+  let step = 0;
+  let catId = null;       // 「認識分類」目前看的分類
+  let pickedItem = null;  // 點選查看說明的物品
+  let quiz = null;        // { list:[{item, answer}], i }
+
+  const data = () => state.data;
+  const catOf = (id) => data().categories.find((c) => c.id === id);
+  const img = (item, ring, size = 40) =>
+    `<img class="px" src="${Sprites.bubbleImage(item, ring)}" width="${size}" height="${size}" alt="${esc(item.name)}">`;
+
+  // 物品從第幾關開始出現
+  function firstLevel(item) {
+    const lv = data().levels.find((l) => l.categories.includes(item.category) && l.maxDifficulty >= item.difficulty);
+    return lv ? lv.no : null;
+  }
+
+  function storageKey() { return `ecopop_tutorial_${state.user?.id || "guest"}`; }
+  function seen() { try { return localStorage.getItem(storageKey()) === "1"; } catch (e) { return false; } }
+  function markSeen() { try { localStorage.setItem(storageKey(), "1"); } catch (e) { /* 無痕模式等情況略過 */ } }
+
+  function open() {
+    step = 0;
+    catId = data().categories[0].id;
+    pickedItem = null;
+    quiz = null;
+    markSeen();
+    render();
+  }
+
+  // 第一次玩（還沒有任何紀錄、也沒看過教學）就自動打開
+  function maybeAutoOpen() {
+    const noRecord = !Object.keys(state.progress.levels).length;
+    if (noRecord && !seen()) open();
+  }
+
+  // ---------- 各步驟內容 ----------
+  function viewIntro() {
+    const food = data().items.filter((i) => i.category === "food").slice(0, 3);
+    const paper = data().items.find((i) => i.id === "newspaper");
+    return `
+      <p>EcoPop 是「垃圾分類版」泡泡龍。每顆泡泡上都有一種垃圾，<b>同一個分類</b>的泡泡相連 3 顆以上就會消除。</p>
+      <div class="tut-demo">
+        ${food.map((i) => img(i, catOf("food").color)).join("")}
+        <span class="tut-arrow">→</span><span class="tut-boom">消除！</span>
+      </div>
+      <p class="muted center">香蕉皮、蘋果核、飯糰長得不一樣，但都是「廚餘」，所以可以一起消除</p>
+      <div class="tut-demo">
+        ${img(food[0], catOf("food").color)}${img(food[1], catOf("food").color)}${img(paper, catOf("paper").color)}
+        <span class="tut-arrow">→</span><span class="tut-no">不會消除</span>
+      </div>
+      <p class="muted center">報紙是「紙類」，跟廚餘放在一起就算分錯</p>
+      <ul class="intro-list">
+        <li>把天花板上的泡泡全部清空就過關</li>
+        <li>沒連到天花板的泡泡會跟著掉下來，分數加倍</li>
+        <li>遊戲中不會提示對錯，結算時會顯示這場的分類正確率</li>
+      </ul>`;
+  }
+
+  function viewCategories() {
+    const c = catOf(catId);
+    const items = data().items.filter((i) => i.category === catId);
+    const picked = pickedItem && data().items.find((i) => i.id === pickedItem);
+    return `
+      <p class="muted">共 7 大分類、${data().items.length} 種垃圾。點分類切換，點圖示看怎麼丟。</p>
+      <div class="tut-tabs">
+        ${data().categories.map((k) => `
+          <button class="chip tut-tab ${k.id === catId ? "active" : ""}" data-tut="cat" data-id="${k.id}">
+            <i style="background:${k.color}"></i>${esc(k.name)}</button>`).join("")}
+      </div>
+      <div class="tut-cat" style="border-color:${c.color}">
+        <div class="tut-cat-head"><b style="color:${c.color}">${esc(c.name)}</b><small>${esc(c.bin)}</small></div>
+        <p class="tut-rule">${esc(c.rule || "")}</p>
+        <div class="item-grid">
+          ${items.map((i) => `
+            <button class="item-tile ${i.id === pickedItem ? "active" : ""}" data-tut="item" data-id="${i.id}">
+              ${img(i, c.color)}
+              <span>${esc(i.name)}</span>
+              ${i.difficulty === 3 ? `<em class="tag trap">陷阱</em>` : i.difficulty === 2 ? `<em class="tag">易錯</em>` : ""}
+            </button>`).join("")}
+        </div>
+        <div class="tut-tip">${picked
+          ? `${img(picked, c.color, 40)}<div><b>${esc(picked.name)} → ${esc(c.name)}</b>
+             <small class="muted">（第 ${firstLevel(picked)} 關起出現）</small><br>${esc(picked.tip)}</div>`
+          : `<span class="muted">點上面的圖示，看看它為什麼屬於${esc(c.name)}</span>`}
+        </div>
+      </div>
+      <p class="muted small">第 1～6 關泡泡外圈會用分類顏色提示；第 7 關開始外圈都是灰色，要靠圖示自己判斷。</p>`;
+  }
+
+  function newQuiz() {
+    const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const easy = shuffle(data().items.filter((i) => i.difficulty === 1)).slice(0, 3);
+    const hard = shuffle(data().items.filter((i) => i.difficulty >= 2)).slice(0, 3);
+    quiz = { list: shuffle([...easy, ...hard]).map((item) => ({ item, answer: null })), i: 0 };
+  }
+
+  function viewQuiz() {
+    if (!quiz) newQuiz();
+    const total = quiz.list.length;
+    if (quiz.i >= total) {
+      const right = quiz.list.filter((q) => q.answer === q.item.category).length;
+      const msg = right === total ? "全對！你已經是分類高手了 🎉" : right >= 4 ? "很不錯！錯的那幾題遊戲裡要特別注意。" : "沒關係，回「認識分類」再看一次，遊戲裡也會提醒你。";
+      return `
+        <div class="quiz-end">
+          <div class="quiz-score">${right} / ${total}</div>
+          <p>${msg}</p>
+          <div class="quiz-review">
+            ${quiz.list.map((q) => `<span class="${q.answer === q.item.category ? "ok" : "bad"}" title="${esc(q.item.name)}">
+              ${img(q.item, catOf(q.item.category).color, 40)}</span>`).join("")}
+          </div>
+          <button class="btn btn-small" data-tut="retry">再測一次</button>
+        </div>`;
+    }
+    const q = quiz.list[quiz.i];
+    const done = q.answer !== null;
+    const correct = done && q.answer === q.item.category;
+    return `
+      <p class="muted">第 ${quiz.i + 1} / ${total} 題：這個要丟哪一類？</p>
+      <div class="quiz-q">${img(q.item, done ? catOf(q.item.category).color : undefined, 80)}<b>${esc(q.item.name)}</b></div>
+      <div class="quiz-options">
+        ${data().categories.map((c) => {
+          let cls = "";
+          if (done && c.id === q.item.category) cls = "right";
+          else if (done && c.id === q.answer) cls = "wrong";
+          return `<button class="btn btn-small quiz-opt ${cls}" data-tut="answer" data-id="${c.id}" ${done ? "disabled" : ""}>
+            <i style="background:${c.color}"></i>${esc(c.name)}</button>`;
+        }).join("")}
+      </div>
+      ${done ? `
+        <div class="tut-tip ${correct ? "good" : "bad"}">
+          <div><b>${correct ? "答對了！" : `答錯了，正確是「${esc(catOf(q.item.category).name)}」`}</b><br>${esc(q.item.tip)}</div>
+        </div>
+        <div class="center"><button class="btn btn-small btn-yellow" data-tut="qnext">${quiz.i + 1 < total ? "下一題" : "看結果"}</button></div>` : ""}`;
+  }
+
+  function viewControls() {
+    return `
+      <ul class="ctrl-list">
+        <li><span class="ctrl-key">🖱️ 移動</span><span>瞄準（手機：手指按住拖曳）</span></li>
+        <li><span class="ctrl-key">👆 點擊</span><span>發射泡泡（手機：放開手指）</span></li>
+        <li><span class="ctrl-key">空白鍵</span><span>跟左下角 NEXT 的泡泡交換，也可以直接點 NEXT</span></li>
+        <li><span class="ctrl-key">← → ↑</span><span>鍵盤瞄準，↑ 或 Enter 發射</span></li>
+        <li><span class="ctrl-key">撞牆</span><span>泡泡碰到左右牆會反彈，可以用來繞過擋路的泡泡</span></li>
+        <li><span class="ctrl-key ctrl-drop">DROP 20</span><span>從第 2 關開始，每 20 秒天花板往下推一排，最後 5 秒倒數會變紅</span></li>
+        <li><span class="ctrl-key">準備發射</span><span>畫面下方會寫出目前和下一顆泡泡是什麼垃圾，看不清楚圖示時可以對照</span></li>
+        <li><span class="ctrl-key ctrl-line">- - -</span><span>泡泡碰到紅色虛線就失敗</span></li>
+        <li><span class="ctrl-key ctrl-star">★★★</span><span>前 2 顆看分數，第 3 顆要完成關卡任務</span></li>
+      </ul>
+      <p class="muted small">準備好了嗎？第 1 關只有廚餘、紙類、一般垃圾三種分類，而且有顏色提示。</p>`;
+  }
+
+  // ---------- 外框與事件 ----------
+  function render() {
+    const views = [viewIntro, viewCategories, viewQuiz, viewControls];
+    const last = step === STEPS.length - 1;
+    openModal(`
+      <div class="tut">
+        <div class="tut-steps">
+          ${STEPS.map((s, i) => `<button class="tut-step ${i === step ? "active" : ""} ${i < step ? "done" : ""}" data-tut="go" data-id="${i}">
+            <b>${i + 1}</b>${s}</button>`).join("")}
+        </div>
+        <h2>${["歡迎來到 EcoPop！", "認識 7 大分類", "分類小測驗", "操作方式"][step]}</h2>
+        <div class="tut-body">${views[step]()}</div>
+        <div class="actions">
+          ${step === 0 ? `<button class="btn btn-ghost" data-tut="skip">略過教學</button>`
+                       : `<button class="btn btn-ghost" data-tut="prev">上一步</button>`}
+          ${last ? `<button class="btn" data-tut="skip">回選單</button>
+                    <button class="btn btn-primary" data-act="start" data-level="1">開始第 1 關</button>`
+                 : `<button class="btn btn-primary" data-tut="next">下一步</button>`}
+        </div>
+      </div>`);
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tut]");
+    if (!btn || !btn.closest("#modal")) return;
+    const act = btn.dataset.tut, id = btn.dataset.id;
+    if (act === "next") step = Math.min(STEPS.length - 1, step + 1);
+    if (act === "prev") step = Math.max(0, step - 1);
+    if (act === "go") step = Number(id);
+    if (act === "skip") return closeModal();
+    if (act === "cat") { catId = id; pickedItem = null; }
+    if (act === "item") pickedItem = id;
+    if (act === "answer") {
+      const q = quiz.list[quiz.i];
+      q.answer = id;
+      if (id === q.item.category) Sfx.pop(3); else Sfx.wrong();
+    }
+    if (act === "qnext") quiz.i++;
+    if (act === "retry") newQuiz();
+    render();
+  });
+
+  return { open, maybeAutoOpen };
+})();
+
+</script>
+  <script>
+// ===== EcoPop 頁面流程：登入 → 選關 → 遊戲 → 結算（AI 分析）→ 好友 =====
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const state = {
+  user: null,
+  data: null,        // 題庫與關卡
+  progress: null,    // { levels: {no: {...}}, unlocked, totalStars }
+  game: null,
+  level: null,
+  authMode: "login",
+};
+
+function show(view) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
+  $(`#view-${view}`).classList.remove("hidden");
+  document.body.classList.toggle("in-game", view === "game");
+  window.scrollTo(0, 0);
+  if (view === "game") fitCanvas();
+}
+
+function openModal(html) {
+  $("#modal-card").innerHTML = html;
+  $("#modal").classList.remove("hidden");
+  if (state.game) state.game.paused = true;   // 對話框開著時，暫停天花板計時
+}
+function closeModal() {
+  $("#modal").classList.add("hidden");
+  if (state.game) state.game.paused = false;
+}
+
+function starsHtml(n, total = 3) {
+  return Array.from({ length: total }, (_, i) => `<span class="${i < n ? "on" : ""}">★</span>`).join("");
+}
+
+function catChip(c) {
+  return `<span class="chip"><i style="background:${c.color}"></i>${esc(c.name)}</span>`;
+}
+
+// ---------- 登入／註冊 ----------
+function setAuthMode(mode) {
+  state.authMode = mode;
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === mode));
+  document.querySelectorAll(".register-only").forEach((el) => el.classList.toggle("hidden", mode !== "register"));
+  $("#auth-submit").textContent = mode === "login" ? "登入" : "建立帳號";
+  $("#auth-form [name=password]").autocomplete = mode === "login" ? "current-password" : "new-password";
+  $("#auth-error").textContent = "";
+}
+
+async function onAuthSubmit(e) {
+  e.preventDefault();
+  const f = e.target;
+  const btn = $("#auth-submit");
+  btn.disabled = true;
+  $("#auth-error").textContent = "";
+  try {
+    const username = f.username.value.trim();
+    const password = f.password.value;
+    const res = state.authMode === "login"
+      ? await API.login(username, password)
+      : await API.register(username, password, f.displayName.value.trim());
+    state.user = res.user;
+    f.reset();
+    await enterLevels();
+  } catch (err) {
+    $("#auth-error").textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function logout() {
+  await API.logout().catch(() => {});
+  state.user = null;
+  show("auth");
+}
+
+// ---------- 關卡選擇 ----------
+async function loadProgress() {
+  const p = await API.progress();
+  state.progress = { ...p, levels: Object.fromEntries(p.levels.map((l) => [l.level, l])) };
+}
+
+async function enterLevels() {
+  $("#player-name").textContent = state.user.displayName;
+  await loadProgress();
+  renderLevels();
+  show("levels");
+  refreshRequestBadge();
+  Tutorial.maybeAutoOpen();
+}
+
+function renderLevels() {
+  const { levels, unlocked, totalStars } = state.progress;
+  $("#total-stars").textContent = totalStars;
+  $("#level-grid").innerHTML = state.data.levels.map((lv) => {
+    const p = levels[lv.no] || {};
+    const locked = lv.no > unlocked;
+    return `
+      <button class="level-card ${locked ? "locked" : ""}" data-level="${lv.no}" ${locked ? "disabled" : ""}>
+        <span class="level-no">${locked ? "🔒" : String(lv.no).padStart(2, "0")}</span>
+        <span class="level-name">${esc(lv.name)}</span>
+        <span class="stars">${starsHtml(p.stars || 0)}</span>
+        <span class="level-task">★3：${esc(lv.task.text)}</span>
+        <span class="level-best">BEST ${p.bestScore || 0}</span>
+      </button>`;
+  }).join("");
+}
+
+function levelIntro(no) {
+  const lv = state.data.levels.find((l) => l.no === no);
+  const cats = lv.categories.map((id) => state.data.categories.find((c) => c.id === id));
+  const p = state.progress.levels[no] || {};
+  openModal(`
+    <h2>第 ${lv.no} 關｜${esc(lv.name)}</h2>
+    <div class="stars" style="font-size:26px">${starsHtml(p.stars || 0)}</div>
+    <p>本關會出現的垃圾：</p>
+    <div class="intro-items">
+      ${cats.map((c) => `
+        <div class="intro-cat">
+          ${catChip(c)}
+          <span>${state.data.items
+            .filter((i) => i.category === c.id && i.difficulty <= lv.maxDifficulty)
+            .map((i) => `<img class="px" src="${Sprites.bubbleImage(i, lv.hint ? c.color : undefined)}" width="40" height="40" title="${esc(i.name)}" alt="${esc(i.name)}">`)
+            .join("")}</span>
+        </div>`).join("")}
+    </div>
+    <ul class="intro-list">
+      <li>★1：過關且分數達 <b>${lv.starScores[0]}</b></li>
+      <li>★2：分數達 <b>${lv.starScores[1]}</b></li>
+      <li>★3：${esc(lv.task.text)}</li>
+      ${lv.dropSeconds ? `<li>每 ${lv.dropSeconds} 秒天花板會下降一排（右下角 DROP 倒數）</li>` : `<li>這一關天花板不會下降，慢慢來</li>`}
+      ${lv.shotLimit ? `<li>本關只有 <b>${lv.shotLimit}</b> 發子彈</li>` : ""}
+      ${lv.hint ? `<li>提示模式：泡泡外圈顏色代表分類</li>` : `<li>沒有顏色提示，要靠自己判斷分類！</li>`}
+    </ul>
+    <p class="muted" style="font-size:13px">操作：移動滑鼠（或手指）瞄準，點擊發射；按空白鍵或點左下角「NEXT」交換泡泡。</p>
+    <div class="actions">
+      <button class="btn btn-ghost" data-act="close">返回</button>
+      <button class="btn btn-primary" data-act="start" data-level="${lv.no}">開始遊戲</button>
+    </div>`);
+}
+
+// ---------- 遊戲 ----------
+// 依畫布區塊剩下的空間，算出 2:3 的最大尺寸（含 4px 外框），桌機最多放大到 440px 寬
+function fitCanvas() {
+  const box = $(".canvas-box"), cv = $("#game-canvas");
+  if (!box.clientHeight) return;
+  const s = Math.min((box.clientWidth - 8) / 400, (box.clientHeight - 8) / 600, 1.1);
+  cv.style.width = `${Math.floor(400 * s) + 8}px`;
+  cv.style.height = `${Math.floor(600 * s) + 8}px`;
+}
+new ResizeObserver(fitCanvas).observe(document.querySelector(".canvas-box"));
+let toastTimer = null;
+function toast(text) {
+  const el = $("#game-toast");
+  el.textContent = text;
+  el.classList.remove("hidden");
+  el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+}
+
+function startGame(no) {
+  closeModal();
+  state.game?.destroy();
+  const lv = state.data.levels.find((l) => l.no === no);
+  state.level = lv;
+  $("#hud-level").textContent = lv.no;
+  $("#hud-shots-label").textContent = lv.shotLimit ? "剩餘" : "發射";
+  $("#game-legend").innerHTML = lv.categories
+    .map((id) => catChip(state.data.categories.find((c) => c.id === id))).join("");
+  $("#game-toast").classList.add("hidden");
+  show("game");
+
+  state.game = new EcoPopGame($("#game-canvas"), state.data, lv, {
+    onHud(h) {
+      $("#hud-score").textContent = h.score;
+      $("#hud-shots").textContent = h.shotsLeft ?? h.shots;
+      const task = $("#hud-task");
+      task.textContent = (h.task.done && !h.task.fail ? "✔ " : "") + h.task.text;
+      task.classList.toggle("done", h.task.done && !h.task.fail);
+      renderNowBar(h);
+    },
+    onToast: toast,
+    onEnd: onGameEnd,
+  });
+}
+
+// 發射器下方顯示目前與下一顆泡泡的名稱；提示關卡另外標出分類
+function renderNowBar(h) {
+  const label = (item) => {
+    if (!item) return "-";
+    const cat = state.data.categories.find((c) => c.id === item.category);
+    return h.hint ? `${item.name}・${cat.name}` : item.name;
+  };
+  const setImg = (el, item) => {
+    if (item) { el.src = Sprites.bubbleImage(item); el.alt = item.name; el.classList.remove("hidden"); }
+    else el.classList.add("hidden");
+  };
+  $("#now-name").textContent = label(h.current);
+  $("#next-name").textContent = h.next ? h.next.name : "-";
+  setImg($("#now-img"), h.current);
+  setImg($("#next-img"), h.next);
+}
+
+function quitGame() {
+  state.game?.destroy();
+  state.game = null;
+  renderLevels();
+  show("levels");
+}
+
+async function onGameEnd(result) {
+  const lv = state.level;
+  const accuracy = result.shots ? Math.round(((result.shots - result.mistakes) / result.shots) * 100) : 100;
+  openModal(`
+    <h2 class="result-title ${result.win ? "win" : "lose"}">${result.win ? "過關！" : "挑戰失敗"}</h2>
+    ${result.reason ? `<p class="muted">${esc(result.reason)}</p>` : ""}
+    <div class="result-stars" id="result-stars">${starsHtml(0)}</div>
+    <div class="result-grid">
+      <span>分數</span><b>${result.score}</b>
+      <span>發射次數</span><b>${result.shots}</b>
+      <span>單次最多消除</span><b>${result.maxCombo}</b>
+      <span>分類正確率</span><b>${accuracy}%</b>
+      <span>任務</span><span id="result-task">${esc(lv.task.text)}</span>
+    </div>
+    <p class="save-status muted loading" id="save-status">正在儲存成績</p>
+    <div class="actions">
+      <button class="btn btn-ghost" data-act="menu">回選單</button>
+      <button class="btn" data-act="retry" data-level="${lv.no}">再玩一次</button>
+      ${result.win && lv.no < state.data.levels.length ? `<button class="btn btn-primary" data-act="start" data-level="${lv.no + 1}" id="btn-next" disabled>下一關</button>` : ""}
+    </div>`);
+
+  try {
+    const res = await API.submitResult(result);
+    $("#result-stars").innerHTML = starsHtml(res.stars);
+    $("#result-task").innerHTML = res.taskDone ? `<span style="color:var(--green)">✔ 完成</span>` : `<span class="muted">未完成</span>`;
+    state.progress.unlocked = res.unlocked;
+    state.progress.totalStars = res.totalStars;
+    const prev = state.progress.levels[lv.no] || { level: lv.no, stars: 0, bestScore: 0 };
+    state.progress.levels[lv.no] = {
+      ...prev,
+      stars: Math.max(prev.stars, res.stars),
+      bestScore: result.win ? Math.max(prev.bestScore, result.score) : prev.bestScore,
+      cleared: prev.cleared || result.win,
+    };
+    const next = $("#btn-next");
+    if (next) next.disabled = false;
+    setSaveStatus(res.newRecord ? "🏆 新紀錄！成績已儲存" : "成績已儲存", res.newRecord);
+  } catch (err) {
+    setSaveStatus(`成績沒有存到：${err.message}`);
+    if (err.status === 401) setTimeout(logout, 1200);
+  }
+}
+
+function setSaveStatus(text, highlight = false) {
+  const el = $("#save-status");
+  if (!el) return;  // 玩家已關掉視窗
+  el.classList.remove("loading");
+  el.classList.toggle("muted", !highlight);
+  el.classList.toggle("highlight", highlight);
+  el.textContent = text;
+}
+
+// ---------- 好友 ----------
+async function refreshRequestBadge() {
+  try {
+    const { requests } = await API.requests();
+    const b = $("#req-badge");
+    b.textContent = requests.length;
+    b.classList.toggle("hidden", !requests.length);
+  } catch (e) { /* 略過 */ }
+}
+
+async function openFriends() {
+  show("friends");
+  $("#search-results").innerHTML = "";
+  await Promise.all([renderRequests(), renderBoard()]);
+}
+
+async function renderRequests() {
+  const { requests } = await API.requests();
+  $("#request-list").innerHTML = requests.length
+    ? requests.map((r) => `
+      <li><span class="who">${esc(r.displayName)}<small>@${esc(r.username)}</small></span>
+        <span class="actions">
+          <button class="btn btn-small btn-primary" data-act="accept" data-id="${r.requestId}">接受</button>
+          <button class="btn btn-small btn-ghost" data-act="decline" data-id="${r.requestId}">婉拒</button>
+        </span></li>`).join("")
+    : `<li class="muted">目前沒有邀請</li>`;
+  refreshRequestBadge();
+}
+
+async function renderBoard() {
+  const { friends } = await API.friends();
+  $("#friend-board").innerHTML = friends.map((f) => `
+    <li class="${f.isMe ? "me" : ""}">
+      <span class="rank">#${f.rank}</span>
+      <span class="who">${esc(f.displayName)}${f.isMe ? "（我）" : ""}<small>@${esc(f.username)}・通過 ${f.cleared} 關</small></span>
+      <span class="score">★${f.totalStars}</span>
+      ${f.isMe ? "" : `<button class="btn btn-small btn-ghost" data-act="unfriend" data-user="${esc(f.username)}" title="刪除好友">✕</button>`}
+    </li>`).join("") + (friends.length === 1 ? `<li class="muted">還沒有好友，搜尋帳號加一個吧！</li>` : "");
+}
+
+const RELATION_LABEL = { friend: "已是好友", sent: "已送出", received: "接受邀請", none: "加好友" };
+
+async function onSearch(e) {
+  e.preventDefault();
+  const q = e.target.q.value.trim();
+  const box = $("#search-results");
+  try {
+    const { users } = await API.searchUsers(q);
+    box.innerHTML = users.length
+      ? users.map((u) => `
+        <li><span class="who">${esc(u.displayName)}<small>@${esc(u.username)}</small></span>
+          <button class="btn btn-small ${u.relation === "none" || u.relation === "received" ? "btn-yellow" : ""}"
+            data-act="add" data-user="${esc(u.username)}" ${u.relation === "friend" || u.relation === "sent" ? "disabled" : ""}>
+            ${RELATION_LABEL[u.relation]}</button></li>`).join("")
+      : `<li class="muted">找不到符合的帳號</li>`;
+  } catch (err) {
+    box.innerHTML = `<li class="muted">${esc(err.message)}</li>`;
+  }
+}
+
+// ---------- 分類圖鑑 ----------
+function openGuide() {
+  const { categories, items, source } = state.data;
+  openModal(`
+    <h2>垃圾分類圖鑑</h2>
+    <p class="muted" style="font-size:13px">${esc(source)}</p>
+    ${categories.map((c) => `
+      <div class="guide-cat">
+        <h4>${catChip(c)}<small class="muted">${esc(c.bin)}</small></h4>
+        <p class="muted small">${esc(c.rule || "")}</p>
+        <div class="guide-items">
+          ${items.filter((i) => i.category === c.id).map((i) =>
+            `<div><img class="px" src="${Sprites.bubbleImage(i, c.color)}" width="40" height="40" alt=""><span><b>${esc(i.name)}</b>：${esc(i.tip)}</span></div>`).join("")}
+        </div>
+      </div>`).join("")}
+    <div class="actions"><button class="btn btn-primary" data-act="close">關閉</button></div>`);
+}
+
+// ---------- 事件綁定 ----------
+function bindEvents() {
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setAuthMode(t.dataset.tab)));
+  $("#auth-form").addEventListener("submit", onAuthSubmit);
+  $("#btn-logout").addEventListener("click", logout);
+  $("#btn-guide").addEventListener("click", openGuide);
+  $("#btn-tutorial").addEventListener("click", () => Tutorial.open());
+  $("#btn-friends").addEventListener("click", openFriends);
+  $("#btn-back-friends").addEventListener("click", async () => { await loadProgress(); renderLevels(); show("levels"); });
+  $("#btn-quit").addEventListener("click", confirmQuit);
+  $("#btn-swap").addEventListener("click", () => state.game?.swap());
+  $("#btn-sound").addEventListener("click", (e) => { e.target.textContent = `音效：${Sfx.toggle() ? "開" : "關"}`; });
+  $("#search-form").addEventListener("submit", onSearch);
+
+  $("#level-grid").addEventListener("click", (e) => {
+    const card = e.target.closest(".level-card");
+    if (card && !card.disabled) levelIntro(Number(card.dataset.level));
+  });
+
+  // 對話框按鈕
+  $("#modal").addEventListener("click", (e) => {
+    if (e.target.id === "modal" && !state.game) return closeModal();
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === "close") closeModal();
+    if (act === "start" || act === "retry") startGame(Number(btn.dataset.level));
+    if (act === "menu") { closeModal(); quitGame(); }
+  });
+
+  // 好友列表按鈕
+  $("#view-friends").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    btn.disabled = true;
+    try {
+      const act = btn.dataset.act;
+      if (act === "add") {
+        const r = await API.sendRequest(btn.dataset.user);
+        btn.textContent = r.status === "friend" ? "已是好友" : "已送出";
+        if (r.status === "friend") await Promise.all([renderBoard(), renderRequests()]);
+        return;
+      }
+      if (act === "accept" || act === "decline") {
+        await API.respond(btn.dataset.id, act === "accept");
+        await Promise.all([renderRequests(), renderBoard()]);
+      }
+      if (act === "unfriend") {
+        await API.removeFriend(btn.dataset.user);
+        await renderBoard();
+      }
+    } catch (err) {
+      friendsMsg(err.message);
+      btn.disabled = false;
+    }
+  });
+}
+
+// 用遊戲內的對話框確認離開（瀏覽器的 confirm 在部分嵌入環境會被擋掉）
+function confirmQuit() {
+  if (!state.game || state.game.state === "over") return quitGame();
+  openModal(`
+    <h2>確定要離開嗎？</h2>
+    <p>這一局的進度不會儲存。</p>
+    <div class="actions">
+      <button class="btn" data-act="close">繼續玩</button>
+      <button class="btn btn-primary" data-act="menu">離開</button>
+    </div>`);
+}
+
+function friendsMsg(text) {
+  const el = $("#friends-msg");
+  el.textContent = text;
+  el.classList.remove("hidden");
+  clearTimeout(friendsMsg.t);
+  friendsMsg.t = setTimeout(() => el.classList.add("hidden"), 3000);
+}
+
+// ---------- 啟動 ----------
+(async function init() {
+  bindEvents();
+  try {
+    state.data = await API.gameData();
+    const { user } = await API.me();
+    if (user) {
+      state.user = user;
+      await enterLevels();
+    } else {
+      show("auth");
+    }
+  } catch (err) {
+    show("auth");
+    $("#auth-error").textContent = err.message;
+  }
+})();
+
+</script>
+<script>
+
+document.getElementById("demo-unlock").addEventListener("click", async () => {
+  try {
+    EcoPopDemo.unlockAll();
+    await loadProgress();
+    renderLevels();
+    if (!state.game) show("levels");
+  } catch (e) { /* 尚未登入時略過 */ }
+});
+document.getElementById("demo-reset").addEventListener("click", () => {
+  EcoPopDemo.reset();
+  location.reload();
+});
+
+</script>
+</body>
+</html>

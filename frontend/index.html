@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>分類泡泡龍 EcoPop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- 登入／註冊 -->
+    <section id="view-auth" class="view">
+      <div class="auth-card pixel-box">
+        <h1 class="logo"><span class="logo-en">EcoPop</span><span class="logo-zh">分類泡泡龍</span></h1>
+        <p class="tagline">射出垃圾泡泡，同分類 3 個就消除！</p>
+        <div class="tabs">
+          <button class="tab active" data-tab="login">登入</button>
+          <button class="tab" data-tab="register">註冊</button>
+        </div>
+        <form id="auth-form" autocomplete="on">
+          <label>帳號
+            <input name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="英文、數字或底線" autocomplete="username">
+          </label>
+          <label class="register-only hidden">暱稱
+            <input name="displayName" maxlength="20" placeholder="顯示在好友排行的名字">
+          </label>
+          <label>密碼
+            <input name="password" type="password" required minlength="6" placeholder="至少 6 個字元" autocomplete="current-password">
+          </label>
+          <p class="form-error" id="auth-error"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit">登入</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 關卡選擇 -->
+    <section id="view-levels" class="view hidden">
+      <header class="topbar">
+        <div class="player">
+          <span class="player-name" id="player-name"></span>
+          <span class="star-total">★ <b id="total-stars">0</b> / 30</span>
+        </div>
+        <nav class="topnav">
+          <button class="btn btn-small btn-yellow" id="btn-tutorial">新手教學</button>
+          <button class="btn btn-small" id="btn-guide">分類圖鑑</button>
+          <button class="btn btn-small" id="btn-friends">好友<span class="badge hidden" id="req-badge"></span></button>
+          <button class="btn btn-small btn-ghost" id="btn-logout">登出</button>
+        </nav>
+      </header>
+      <h2 class="section-title">選擇關卡</h2>
+      <div class="level-grid" id="level-grid"></div>
+    </section>
+
+    <!-- 遊戲畫面 -->
+    <section id="view-game" class="view hidden">
+      <div class="game-wrap">
+        <div class="hud pixel-box">
+          <div class="hud-item"><span>關卡</span><b id="hud-level">1</b></div>
+          <div class="hud-item"><span>分數</span><b id="hud-score">0</b></div>
+          <div class="hud-item"><span id="hud-shots-label">發射</span><b id="hud-shots">0</b></div>
+          <div class="hud-item hud-task"><span>任務</span><b id="hud-task">-</b></div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="game-canvas" width="400" height="600"></canvas>
+          <div class="toast hidden" id="game-toast"></div>
+        </div>
+        <div class="now-bar pixel-box">
+          <span class="now-label">準備發射</span>
+          <img class="now-img px" id="now-img" alt="">
+          <div class="now-text">
+            <b id="now-name">-</b>
+            <span class="now-next">下一顆：<img class="px" id="next-img" alt=""><span id="next-name">-</span></span>
+          </div>
+        </div>
+        <div class="legend" id="game-legend"></div>
+        <div class="game-actions">
+          <button class="btn btn-small" id="btn-swap">交換（空白鍵）</button>
+          <button class="btn btn-small" id="btn-sound">音效：開</button>
+          <button class="btn btn-small btn-ghost" id="btn-quit">離開</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 好友 -->
+    <section id="view-friends" class="view hidden">
+      <header class="topbar">
+        <button class="btn btn-small" id="btn-back-friends">← 返回</button>
+        <h2 class="section-title inline">好友</h2>
+      </header>
+      <div class="friends-layout">
+        <div class="pixel-box panel">
+          <h3>搜尋帳號</h3>
+          <form id="search-form" class="row">
+            <input name="q" placeholder="輸入帳號開頭" minlength="2" required>
+            <button class="btn btn-small btn-primary">搜尋</button>
+          </form>
+          <ul class="list" id="search-results"></ul>
+          <p class="form-error hidden" id="friends-msg"></p>
+          <h3>好友邀請</h3>
+          <ul class="list" id="request-list"><li class="muted">目前沒有邀請</li></ul>
+        </div>
+        <div class="pixel-box panel">
+          <h3>好友星數排行</h3>
+          <ol class="list board" id="friend-board"></ol>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 對話框：關卡說明、結算、分類圖鑑共用 -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-card pixel-box" id="modal-card"></div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/pixel-icons.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/tutorial.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+{
+  "levels": [
+    {
+      "no": 1,
+      "name": "廚房小幫手",
+      "categories": [
+        "food",
+        "paper",
+        "general"
+      ],
+      "rows": 4,
+      "maxDifficulty": 1,
+      "hint": true,
+      "shotLimit": null,
+      "task": {
+        "type": "clear_category",
+        "category": "food",
+        "count": 8,
+        "text": "消除 8 個廚餘"
+      },
+      "starScores": [
+        680,
+        950
+      ],
+      "dropSeconds": 0
+    },
+    {
+      "no": 2,
+      "name": "資源回收入門",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic"
+      ],
+      "rows": 4,
+      "maxDifficulty": 1,
+      "hint": true,
+      "shotLimit": null,
+      "task": {
+        "type": "combo",
+        "count": 5,
+        "text": "一次消除 5 顆以上"
+      },
+      "starScores": [
+        680,
+        950
+      ],
+      "dropSeconds": 20
+    },
+    {
+      "no": 3,
+      "name": "精準射擊",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic"
+      ],
+      "rows": 5,
+      "maxDifficulty": 1,
+      "hint": true,
+      "shotLimit": null,
+      "task": {
+        "type": "win_within",
+        "count": 32,
+        "text": "32 發內過關"
+      },
+      "starScores": [
+        780,
+        1120
+      ],
+      "dropSeconds": 20
+    },
+    {
+      "no": 4,
+      "name": "金屬登場",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic",
+        "metal"
+      ],
+      "rows": 5,
+      "maxDifficulty": 2,
+      "hint": true,
+      "shotLimit": null,
+      "task": {
+        "type": "drop",
+        "count": 8,
+        "text": "累積讓 8 顆泡泡掉落"
+      },
+      "starScores": [
+        780,
+        1120
+      ],
+      "dropSeconds": 20
+    },
+    {
+      "no": 5,
+      "name": "小心陷阱",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic",
+        "metal"
+      ],
+      "rows": 6,
+      "maxDifficulty": 2,
+      "hint": true,
+      "shotLimit": null,
+      "task": {
+        "type": "mistakes_max",
+        "count": 3,
+        "text": "錯誤分類不超過 3 次"
+      },
+      "starScores": [
+        870,
+        1270
+      ],
+      "dropSeconds": 20
+    },
+    {
+      "no": 6,
+      "name": "玻璃瓶罐",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic",
+        "metal",
+        "glass"
+      ],
+      "rows": 5,
+      "maxDifficulty": 2,
+      "hint": true,
+      "shotLimit": null,
+      "task": {
+        "type": "clear_category",
+        "category": "glass",
+        "count": 6,
+        "text": "消除 6 個玻璃類"
+      },
+      "starScores": [
+        780,
+        1120
+      ],
+      "dropSeconds": 20
+    },
+    {
+      "no": 7,
+      "name": "拿掉提示",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic",
+        "metal",
+        "glass"
+      ],
+      "rows": 6,
+      "maxDifficulty": 3,
+      "hint": false,
+      "shotLimit": 55,
+      "task": {
+        "type": "combo",
+        "count": 6,
+        "text": "一次消除 6 顆以上"
+      },
+      "starScores": [
+        870,
+        1270
+      ],
+      "dropSeconds": 20
+    },
+    {
+      "no": 8,
+      "name": "特殊回收",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic",
+        "metal",
+        "glass",
+        "special"
+      ],
+      "rows": 6,
+      "maxDifficulty": 3,
+      "hint": false,
+      "shotLimit": null,
+      "task": {
+        "type": "clear_category",
+        "category": "special",
+        "count": 6,
+        "text": "消除 6 個特殊回收"
+      },
+      "starScores": [
+        870,
+        1270
+      ],
+      "dropSeconds": 20
+    },
+    {
+      "no": 9,
+      "name": "分類達人",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic",
+        "metal",
+        "glass",
+        "special"
+      ],
+      "rows": 7,
+      "maxDifficulty": 3,
+      "hint": false,
+      "shotLimit": 65,
+      "task": {
+        "type": "mistakes_max",
+        "count": 4,
+        "text": "錯誤分類不超過 4 次"
+      },
+      "starScores": [
+        970,
+        1440
+      ],
+      "dropSeconds": 20
+    },
+    {
+      "no": 10,
+      "name": "環保大師",
+      "categories": [
+        "food",
+        "paper",
+        "general",
+        "plastic",
+        "metal",
+        "glass",
+        "special"
+      ],
+      "rows": 8,
+      "maxDifficulty": 3,
+      "hint": false,
+      "shotLimit": null,
+      "task": {
+        "type": "drop",
+        "count": 15,
+        "text": "累積讓 15 顆泡泡掉落"
+      },
+      "starScores": [
+        1060,
+        1590
+      ],
+      "dropSeconds": 20
+    }
+  ]
+}

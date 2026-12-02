@@ -1,0 +1,329 @@
+{
+  "categories": [
+    {
+      "id": "paper",
+      "name": "紙類",
+      "color": "#4aa3ff",
+      "bin": "資源回收（紙類／紙容器）",
+      "rule": "攤平、綑綁好再回收；紙杯、鋁箔包屬於「紙容器」，要沖洗後分開放。"
+    },
+    {
+      "id": "plastic",
+      "name": "塑膠類",
+      "color": "#ffd23f",
+      "bin": "資源回收（塑膠類）",
+      "rule": "倒空、沖洗、壓扁再回收；沾到油汙或食物的塑膠不收。"
+    },
+    {
+      "id": "metal",
+      "name": "金屬類",
+      "color": "#b0b8c8",
+      "bin": "資源回收（金屬類）",
+      "rule": "罐子倒空沖洗、壓扁；鍋具、五金也算金屬類。"
+    },
+    {
+      "id": "glass",
+      "name": "玻璃類",
+      "color": "#3fe0c5",
+      "bin": "資源回收（玻璃類）",
+      "rule": "瓶罐倒空沖洗、拿掉瓶蓋；鏡子、陶瓷不是玻璃類！"
+    },
+    {
+      "id": "food",
+      "name": "廚餘",
+      "color": "#6fd35b",
+      "bin": "廚餘桶",
+      "rule": "瀝乾水分再倒；大骨頭、椰子殼、貝殼這類太硬的不是廚餘。"
+    },
+    {
+      "id": "general",
+      "name": "一般垃圾",
+      "color": "#ff6b6b",
+      "bin": "一般垃圾（垃圾車）",
+      "rule": "不能回收、也不是廚餘的才丟這裡，例如衛生紙、發票、陶瓷。"
+    },
+    {
+      "id": "special",
+      "name": "特殊回收",
+      "color": "#c77dff",
+      "bin": "交清潔隊或販賣點回收",
+      "rule": "含有害物質，要交給清潔隊或販賣店回收，不能丟垃圾車。"
+    }
+  ],
+  "items": [
+    {
+      "id": "newspaper",
+      "name": "報紙",
+      "category": "paper",
+      "difficulty": 1,
+      "tip": "報紙、廣告單攤平疊好，用繩子綁起來交資源回收。"
+    },
+    {
+      "id": "carton",
+      "name": "紙箱",
+      "category": "paper",
+      "difficulty": 1,
+      "tip": "紙箱拆開壓平，撕掉膠帶與釘書針再回收。"
+    },
+    {
+      "id": "books",
+      "name": "舊書雜誌",
+      "category": "paper",
+      "difficulty": 1,
+      "tip": "書本、雜誌可回收；塑膠封膜要先拆掉丟一般垃圾。"
+    },
+    {
+      "id": "papercup",
+      "name": "紙杯",
+      "category": "paper",
+      "difficulty": 2,
+      "tip": "紙杯屬於「紙容器」，倒乾淨、沖洗後跟一般紙類分開回收；塑膠杯蓋另外交塑膠類。"
+    },
+    {
+      "id": "tetrapak",
+      "name": "鋁箔包",
+      "category": "paper",
+      "difficulty": 2,
+      "tip": "鋁箔包也是「紙容器」，吸管抽出丟一般垃圾，盒子沖洗壓扁回收。"
+    },
+    {
+      "id": "envelope",
+      "name": "舊信封",
+      "category": "paper",
+      "difficulty": 1,
+      "tip": "信封屬紙類回收；有透明塑膠窗的要先撕掉。"
+    },
+    {
+      "id": "shampoo",
+      "name": "洗髮精瓶",
+      "category": "plastic",
+      "difficulty": 1,
+      "tip": "塑膠瓶罐清空沖洗後回收，瓶蓋可一起交回收。"
+    },
+    {
+      "id": "bucket",
+      "name": "塑膠水桶",
+      "category": "plastic",
+      "difficulty": 1,
+      "tip": "塑膠桶、塑膠盆等塑膠製品可交資源回收。"
+    },
+    {
+      "id": "bubbletea",
+      "name": "手搖杯（杯身）",
+      "category": "plastic",
+      "difficulty": 2,
+      "tip": "手搖杯杯身洗淨回收塑膠類；封膜、吸管要丟一般垃圾。"
+    },
+    {
+      "id": "babybottle",
+      "name": "塑膠奶瓶",
+      "category": "plastic",
+      "difficulty": 1,
+      "tip": "塑膠奶瓶洗淨、晾乾後交塑膠類回收。"
+    },
+    {
+      "id": "can",
+      "name": "罐頭鐵罐",
+      "category": "metal",
+      "difficulty": 1,
+      "tip": "鐵罐、鋁罐倒空沖洗、壓扁後回收金屬類。"
+    },
+    {
+      "id": "sodacan",
+      "name": "汽水鋁罐",
+      "category": "metal",
+      "difficulty": 1,
+      "tip": "鋁罐倒空、沖洗、壓扁後回收金屬類。"
+    },
+    {
+      "id": "screw",
+      "name": "螺絲釘",
+      "category": "metal",
+      "difficulty": 1,
+      "tip": "螺絲、鐵釘等小五金集中裝好，交金屬類回收。"
+    },
+    {
+      "id": "spoon",
+      "name": "不鏽鋼湯匙",
+      "category": "metal",
+      "difficulty": 1,
+      "tip": "不鏽鋼餐具是金屬，可交資源回收。"
+    },
+    {
+      "id": "winebottle",
+      "name": "玻璃酒瓶",
+      "category": "glass",
+      "difficulty": 1,
+      "tip": "玻璃瓶倒空沖洗、拿掉瓶蓋後回收玻璃類。"
+    },
+    {
+      "id": "jar",
+      "name": "玻璃果醬罐",
+      "category": "glass",
+      "difficulty": 1,
+      "tip": "玻璃罐洗淨回收，金屬蓋子另外交金屬類。"
+    },
+    {
+      "id": "banana",
+      "name": "香蕉皮",
+      "category": "food",
+      "difficulty": 1,
+      "tip": "果皮屬於廚餘，瀝乾水分後倒進廚餘桶。"
+    },
+    {
+      "id": "apple",
+      "name": "蘋果核",
+      "category": "food",
+      "difficulty": 1,
+      "tip": "吃剩的蘋果核、果皮都是廚餘。"
+    },
+    {
+      "id": "rice",
+      "name": "吃剩的飯糰",
+      "category": "food",
+      "difficulty": 1,
+      "tip": "剩飯、飯糰屬廚餘；外面的塑膠包裝要另外回收。"
+    },
+    {
+      "id": "veggie",
+      "name": "菜葉",
+      "category": "food",
+      "difficulty": 1,
+      "tip": "菜葉、菜梗屬廚餘。"
+    },
+    {
+      "id": "watermelon",
+      "name": "西瓜皮",
+      "category": "food",
+      "difficulty": 1,
+      "tip": "西瓜皮是廚餘，切小塊比較好處理。"
+    },
+    {
+      "id": "eggshell",
+      "name": "蛋殼",
+      "category": "food",
+      "difficulty": 2,
+      "tip": "蛋殼屬於廚餘（堆肥類），不是一般垃圾喔！"
+    },
+    {
+      "id": "tealeaf",
+      "name": "茶葉渣",
+      "category": "food",
+      "difficulty": 2,
+      "tip": "茶葉渣瀝乾後屬廚餘；茶包的袋子則要丟一般垃圾。"
+    },
+    {
+      "id": "bread",
+      "name": "吃剩的麵包",
+      "category": "food",
+      "difficulty": 1,
+      "tip": "麵包、餅乾等剩食都屬廚餘。"
+    },
+    {
+      "id": "tissue",
+      "name": "用過的衛生紙",
+      "category": "general",
+      "difficulty": 2,
+      "tip": "衛生紙纖維太短、不能回收，用過一律丟一般垃圾。"
+    },
+    {
+      "id": "mask",
+      "name": "用過的口罩",
+      "category": "general",
+      "difficulty": 1,
+      "tip": "口罩對折、耳帶綁好，丟一般垃圾。"
+    },
+    {
+      "id": "chopsticks",
+      "name": "免洗筷",
+      "category": "general",
+      "difficulty": 2,
+      "tip": "免洗筷不能回收，要丟一般垃圾。"
+    },
+    {
+      "id": "toothbrush",
+      "name": "牙刷",
+      "category": "general",
+      "difficulty": 1,
+      "tip": "牙刷是複合材質，丟一般垃圾。"
+    },
+    {
+      "id": "receipt",
+      "name": "感熱紙發票",
+      "category": "general",
+      "difficulty": 3,
+      "tip": "發票是感熱紙，含化學塗層，不能當紙類回收，要丟一般垃圾。"
+    },
+    {
+      "id": "bandage",
+      "name": "用過的 OK 繃",
+      "category": "general",
+      "difficulty": 2,
+      "tip": "OK 繃、紗布等用過的衛生用品，丟一般垃圾。"
+    },
+    {
+      "id": "bone",
+      "name": "大骨頭",
+      "category": "general",
+      "difficulty": 2,
+      "tip": "大骨頭太硬、難分解，屬一般垃圾，不是廚餘。"
+    },
+    {
+      "id": "coconut",
+      "name": "椰子殼",
+      "category": "general",
+      "difficulty": 2,
+      "tip": "椰子殼、榴槤殼太硬，屬一般垃圾。"
+    },
+    {
+      "id": "shell",
+      "name": "貝殼",
+      "category": "general",
+      "difficulty": 2,
+      "tip": "蛤蜊殼、貝殼屬一般垃圾。"
+    },
+    {
+      "id": "bowl",
+      "name": "破陶瓷碗",
+      "category": "general",
+      "difficulty": 3,
+      "tip": "陶瓷不是玻璃，不能回收；用報紙包好、註明「碎片」後丟一般垃圾。"
+    },
+    {
+      "id": "mirror",
+      "name": "破鏡子",
+      "category": "general",
+      "difficulty": 3,
+      "tip": "鏡子不屬於玻璃容器回收，包好並標示後丟一般垃圾。"
+    },
+    {
+      "id": "battery",
+      "name": "乾電池",
+      "category": "special",
+      "difficulty": 1,
+      "tip": "廢電池要交到便利商店、量販店或清潔隊回收，不能丟垃圾。"
+    },
+    {
+      "id": "bulb",
+      "name": "燈泡燈管",
+      "category": "special",
+      "difficulty": 1,
+      "tip": "燈泡、燈管含有害物質，完整交給販賣店或清潔隊回收。"
+    },
+    {
+      "id": "phone",
+      "name": "舊手機",
+      "category": "special",
+      "difficulty": 2,
+      "tip": "舊手機屬廢資訊物品，交電信門市或清潔隊回收。"
+    },
+    {
+      "id": "thermometer",
+      "name": "水銀體溫計",
+      "category": "special",
+      "difficulty": 3,
+      "tip": "含汞，千萬別打破，裝好交給清潔隊回收。"
+    }
+  ],
+  "source": "依環境部與台北市環保局公開之垃圾分類資訊整理，各縣市細節可能不同。"
+}
